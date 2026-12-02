@@ -37,6 +37,19 @@ public class DatabaseQueryExecutionUtility {
     long start = System.nanoTime();
     List<DatabaseQueryResultResponse> results = new ArrayList<>();
 
+    try {
+      applyDefaultSchema(connection, request.schema);
+    } catch (SQLException e) {
+      DatabaseQueryResultResponse err =
+          DatabaseQueryResultResponse.ofError(
+              "Could not switch to schema \"" + request.schema + "\": " + e.getMessage(),
+              e.getSQLState(),
+              e.getErrorCode());
+      err.durationMs = elapsedMs(start);
+      results.add(err);
+      return results;
+    }
+
     try (Statement st = connection.createStatement()) {
 
       st.setMaxRows(cap + 1);
@@ -102,6 +115,32 @@ public class DatabaseQueryExecutionUtility {
 
   private DatabaseQueryResultResponse readUpdate(int affected) {
     return DatabaseQueryResultResponse.ofUpdate(affected, "Statement executed successfully");
+  }
+
+  /**
+   * Make unqualified names resolve against {@code schema} for this (fresh, per-request) connection.
+   * Postgres keeps {@code public} as a fallback so extensions/functions living there still resolve.
+   * SQL Server has no per-session default schema, so it is ignored there.
+   */
+  static void applyDefaultSchema(Connection connection, String schema) throws SQLException {
+    if (schema == null || schema.isBlank()) return;
+    SqlDialect dialect = SqlDialect.of(connection);
+    switch (dialect) {
+      case POSTGRES -> {
+        try (Statement st = connection.createStatement()) {
+          st.execute("SET search_path TO " + dialect.quoteIdent(schema) + ", public");
+        }
+      }
+      case MYSQL -> connection.setCatalog(schema);
+      case ORACLE -> {
+        try (Statement st = connection.createStatement()) {
+          st.execute("ALTER SESSION SET CURRENT_SCHEMA = " + dialect.quoteIdent(schema));
+        }
+      }
+      case MSSQL -> {
+        // No session-level default schema in SQL Server; the frontend hides the picker.
+      }
+    }
   }
 
   private int clamp(Integer requested, int dflt, int max) {

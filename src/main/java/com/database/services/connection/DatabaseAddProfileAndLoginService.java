@@ -51,12 +51,24 @@ public class DatabaseAddProfileAndLoginService extends DatabaseProfileLoginBaseU
 
     DatabaseEntity databaseEntity = this.getOrCreateDatabaseEntity(request.dbName, request.dbType);
 
-    dbUserEntityRepository
-        .findByDbEntityNameTypeAndUsername(databaseEntity, request.username)
-        .ifPresent(
-            existing -> {
-              throw new ValidationException("Database User already exist");
-            });
+    // Same database name + user is only a duplicate on the SAME server: dev and prod (or a
+    // local copy and one behind an SSH bastion) legitimately share names.
+    String sshHost = request.ssh != null && request.ssh.enabled ? request.ssh.host : null;
+    boolean duplicate =
+        dbUserEntityRepository
+            .find("databaseEntity = ?1 and username = ?2", databaseEntity, request.username)
+            .list()
+            .stream()
+            .anyMatch(
+                e ->
+                    request.host.equalsIgnoreCase(e.host)
+                        && request.port.equals(e.port)
+                        && java.util.Objects.equals(
+                            sshHost, Boolean.TRUE.equals(e.sshEnabled) ? e.sshHost : null));
+    if (duplicate) {
+      throw new ValidationException(
+          "A profile for this database and user on this server already exists");
+    }
 
     DbUserEntity dbUserEntity = new DbUserEntity();
     dbUserEntity.databaseEntity = databaseEntity;
@@ -66,6 +78,7 @@ public class DatabaseAddProfileAndLoginService extends DatabaseProfileLoginBaseU
     dbUserEntity.port = request.port;
     dbUserEntity.password = request.password;
     dbUserEntity.environment = request.environment;
+    ProfileSshMapper.apply(dbUserEntity, request.ssh, true);
     // lastConnectedTime / lastConnectionStatus are set only after the connection is
     // validated (see addDatabaseProfileAndLogin), not blindly at creation time.
     return dbUserEntity;

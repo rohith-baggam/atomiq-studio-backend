@@ -43,8 +43,7 @@ public class DatabaseTableStructureResource {
       throws SQLException {
 
     return ApiResponse.success(
-        databaseTableStructureService.getDatabaseFieldProperties(
-            currentUser.getUser(), request.tableName),
+        databaseTableStructureService.getDatabaseFieldProperties(currentUser.getUser(), request),
         null);
   }
 

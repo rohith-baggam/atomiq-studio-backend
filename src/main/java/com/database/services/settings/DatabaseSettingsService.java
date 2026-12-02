@@ -13,6 +13,8 @@ public class DatabaseSettingsService {
 
   @Inject public DbUserEntityRepository dbUserEntityRepository;
 
+  @Inject com.database.utils.database.DatabaseConnectionUtility databaseConnectionUtility;
+
   /** Updates the stored password of a saved profile. */
   @Transactional
   public boolean updatePassword(DatabaseUpdatePasswordRequest request) {
@@ -22,6 +24,7 @@ public class DatabaseSettingsService {
             .orElseThrow(() -> new ValidationException("Invalid Profile"));
 
     dbUserEntity.password = request.password;
+    databaseConnectionUtility.evictPooled(dbUserEntity.id);
     // Managed entity — flushed on transaction commit.
     return true;
   }

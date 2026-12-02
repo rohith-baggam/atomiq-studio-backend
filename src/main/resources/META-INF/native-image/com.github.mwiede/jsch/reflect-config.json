@@ -1,0 +1,1652 @@
+[
+ {
+  "name": "com.jcraft.jsch.AgentConnector",
+  "allDeclaredConstructors": true,
+  "allPublicConstructors": true,
+  "allDeclaredMethods": true
+ },
+ {
+  "name": "com.jcraft.jsch.AgentIdentity",
+  "allDeclaredConstructors": true,
+  "allPublicConstructors": true,
+  "allDeclaredMethods": true
+ },
+ {
+  "name": "com.jcraft.jsch.AgentIdentityRepository",
+  "allDeclaredConstructors": true,
+  "allPublicConstructors": true,
+  "allDeclaredMethods": true
+ },
+ {
+  "name": "com.jcraft.jsch.Argon2",
+  "allDeclaredConstructors": true,
+  "allPublicConstructors": true,
+  "allDeclaredMethods": true
+ },
+ {
+  "name": "com.jcraft.jsch.BCrypt",
+  "allDeclaredConstructors": true,
+  "allPublicConstructors": true,
+  "allDeclaredMethods": true
+ },
+ {
+  "name": "com.jcraft.jsch.Buffer",
+  "allDeclaredConstructors": true,
+  "allPublicConstructors": true,
+  "allDeclaredMethods": true
+ },
+ {
+  "name": "com.jcraft.jsch.Channel",
+  "allDeclaredConstructors": true,
+  "allPublicConstructors": true,
+  "allDeclaredMethods": true
+ },
+ {
+  "name": "com.jcraft.jsch.Channel$1",
+  "allDeclaredConstructors": true,
+  "allPublicConstructors": true,
+  "allDeclaredMethods": true
+ },
+ {
+  "name": "com.jcraft.jsch.Channel$MyPipedInputStream",
+  "allDeclaredConstructors": true,
+  "allPublicConstructors": true,
+  "allDeclaredMethods": true
+ },
+ {
+  "name": "com.jcraft.jsch.Channel$PassiveInputStream",
+  "allDeclaredConstructors": true,
+  "allPublicConstructors": true,
+  "allDeclaredMethods": true
+ },
+ {
+  "name": "com.jcraft.jsch.Channel$PassiveOutputStream",
+  "allDeclaredConstructors": true,
+  "allPublicConstructors": true,
+  "allDeclaredMethods": true
+ },
+ {
+  "name": "com.jcraft.jsch.ChannelAgentForwarding",
+  "allDeclaredConstructors": true,
+  "allPublicConstructors": true,
+  "allDeclaredMethods": true
+ },
+ {
+  "name": "com.jcraft.jsch.ChannelDirectStreamLocal",
+  "allDeclaredConstructors": true,
+  "allPublicConstructors": true,
+  "allDeclaredMethods": true
+ },
+ {
+  "name": "com.jcraft.jsch.ChannelDirectTCPIP",
+  "allDeclaredConstructors": true,
+  "allPublicConstructors": true,
+  "allDeclaredMethods": true
+ },
+ {
+  "name": "com.jcraft.jsch.ChannelExec",
+  "allDeclaredConstructors": true,
+  "allPublicConstructors": true,
+  "allDeclaredMethods": true
+ },
+ {
+  "name": "com.jcraft.jsch.ChannelForwardedTCPIP",
+  "allDeclaredConstructors": true,
+  "allPublicConstructors": true,
+  "allDeclaredMethods": true
+ },
+ {
+  "name": "com.jcraft.jsch.ChannelForwardedTCPIP$Config",
+  "allDeclaredConstructors": true,
+  "allPublicConstructors": true,
+  "allDeclaredMethods": true
+ },
+ {
+  "name": "com.jcraft.jsch.ChannelForwardedTCPIP$ConfigDaemon",
+  "allDeclaredConstructors": true,
+  "allPublicConstructors": true,
+  "allDeclaredMethods": true
+ },
+ {
+  "name": "com.jcraft.jsch.ChannelForwardedTCPIP$ConfigLHost",
+  "allDeclaredConstructors": true,
+  "allPublicConstructors": true,
+  "allDeclaredMethods": true
+ },
+ {
+  "name": "com.jcraft.jsch.ChannelSession",
+  "allDeclaredConstructors": true,
+  "allPublicConstructors": true,
+  "allDeclaredMethods": true
+ },
+ {
+  "name": "com.jcraft.jsch.ChannelSftp",
+  "allDeclaredConstructors": true,
+  "allPublicConstructors": true,
+  "allDeclaredMethods": true
+ },
+ {
+  "name": "com.jcraft.jsch.ChannelSftp$1",
+  "allDeclaredConstructors": true,
+  "allPublicConstructors": true,
+  "allDeclaredMethods": true
+ },
+ {
+  "name": "com.jcraft.jsch.ChannelSftp$2",
+  "allDeclaredConstructors": true,
+  "allPublicConstructors": true,
+  "allDeclaredMethods": true
+ },
+ {
+  "name": "com.jcraft.jsch.ChannelSftp$3",
+  "allDeclaredConstructors": true,
+  "allPublicConstructors": true,
+  "allDeclaredMethods": true
+ },
+ {
+  "name": "com.jcraft.jsch.ChannelSftp$Header",
+  "allDeclaredConstructors": true,
+  "allPublicConstructors": true,
+  "allDeclaredMethods": true
+ },
+ {
+  "name": "com.jcraft.jsch.ChannelSftp$LsEntry",
+  "allDeclaredConstructors": true,
+  "allPublicConstructors": true,
+  "allDeclaredMethods": true
+ },
+ {
+  "name": "com.jcraft.jsch.ChannelSftp$LsEntrySelector",
+  "allDeclaredConstructors": true,
+  "allPublicConstructors": true,
+  "allDeclaredMethods": true
+ },
+ {
+  "name": "com.jcraft.jsch.ChannelSftp$RequestQueue",
+  "allDeclaredConstructors": true,
+  "allPublicConstructors": true,
+  "allDeclaredMethods": true
+ },
+ {
+  "name": "com.jcraft.jsch.ChannelSftp$RequestQueue$OutOfOrderException",
+  "allDeclaredConstructors": true,
+  "allPublicConstructors": true,
+  "allDeclaredMethods": true
+ },
+ {
+  "name": "com.jcraft.jsch.ChannelSftp$RequestQueue$Request",
+  "allDeclaredConstructors": true,
+  "allPublicConstructors": true,
+  "allDeclaredMethods": true
+ },
+ {
+  "name": "com.jcraft.jsch.ChannelShell",
+  "allDeclaredConstructors": true,
+  "allPublicConstructors": true,
+  "allDeclaredMethods": true
+ },
+ {
+  "name": "com.jcraft.jsch.ChannelSubsystem",
+  "allDeclaredConstructors": true,
+  "allPublicConstructors": true,
+  "allDeclaredMethods": true
+ },
+ {
+  "name": "com.jcraft.jsch.ChannelX11",
+  "allDeclaredConstructors": true,
+  "allPublicConstructors": true,
+  "allDeclaredMethods": true
+ },
+ {
+  "name": "com.jcraft.jsch.Cipher",
+  "allDeclaredConstructors": true,
+  "allPublicConstructors": true,
+  "allDeclaredMethods": true
+ },
+ {
+  "name": "com.jcraft.jsch.CipherNone",
+  "allDeclaredConstructors": true,
+  "allPublicConstructors": true,
+  "allDeclaredMethods": true
+ },
+ {
+  "name": "com.jcraft.jsch.Compression",
+  "allDeclaredConstructors": true,
+  "allPublicConstructors": true,
+  "allDeclaredMethods": true
+ },
+ {
+  "name": "com.jcraft.jsch.ConfigRepository",
+  "allDeclaredConstructors": true,
+  "allPublicConstructors": true,
+  "allDeclaredMethods": true
+ },
+ {
+  "name": "com.jcraft.jsch.ConfigRepository$1",
+  "allDeclaredConstructors": true,
+  "allPublicConstructors": true,
+  "allDeclaredMethods": true
+ },
+ {
+  "name": "com.jcraft.jsch.ConfigRepository$2",
+  "allDeclaredConstructors": true,
+  "allPublicConstructors": true,
+  "allDeclaredMethods": true
+ },
+ {
+  "name": "com.jcraft.jsch.ConfigRepository$Config",
+  "allDeclaredConstructors": true,
+  "allPublicConstructors": true,
+  "allDeclaredMethods": true
+ },
+ {
+  "name": "com.jcraft.jsch.DH",
+  "allDeclaredConstructors": true,
+  "allPublicConstructors": true,
+  "allDeclaredMethods": true
+ },
+ {
+  "name": "com.jcraft.jsch.DH25519",
+  "allDeclaredConstructors": true,
+  "allPublicConstructors": true,
+  "allDeclaredMethods": true
+ },
+ {
+  "name": "com.jcraft.jsch.DH25519SNTRUP761",
+  "allDeclaredConstructors": true,
+  "allPublicConstructors": true,
+  "allDeclaredMethods": true
+ },
+ {
+  "name": "com.jcraft.jsch.DH448",
+  "allDeclaredConstructors": true,
+  "allPublicConstructors": true,
+  "allDeclaredMethods": true
+ },
+ {
+  "name": "com.jcraft.jsch.DHEC256",
+  "allDeclaredConstructors": true,
+  "allPublicConstructors": true,
+  "allDeclaredMethods": true
+ },
+ {
+  "name": "com.jcraft.jsch.DHEC384",
+  "allDeclaredConstructors": true,
+  "allPublicConstructors": true,
+  "allDeclaredMethods": true
+ },
+ {
+  "name": "com.jcraft.jsch.DHEC521",
+  "allDeclaredConstructors": true,
+  "allPublicConstructors": true,
+  "allDeclaredMethods": true
+ },
+ {
+  "name": "com.jcraft.jsch.DHECN",
+  "allDeclaredConstructors": true,
+  "allPublicConstructors": true,
+  "allDeclaredMethods": true
+ },
+ {
+  "name": "com.jcraft.jsch.DHG1",
+  "allDeclaredConstructors": true,
+  "allPublicConstructors": true,
+  "allDeclaredMethods": true
+ },
+ {
+  "name": "com.jcraft.jsch.DHG14",
+  "allDeclaredConstructors": true,
+  "allPublicConstructors": true,
+  "allDeclaredMethods": true
+ },
+ {
+  "name": "com.jcraft.jsch.DHG14224",
+  "allDeclaredConstructors": true,
+  "allPublicConstructors": true,
+  "allDeclaredMethods": true
+ },
+ {
+  "name": "com.jcraft.jsch.DHG14256",
+  "allDeclaredConstructors": true,
+  "allPublicConstructors": true,
+  "allDeclaredMethods": true
+ },
+ {
+  "name": "com.jcraft.jsch.DHG14N",
+  "allDeclaredConstructors": true,
+  "allPublicConstructors": true,
+  "allDeclaredMethods": true
+ },
+ {
+  "name": "com.jcraft.jsch.DHG15",
+  "allDeclaredConstructors": true,
+  "allPublicConstructors": true,
+  "allDeclaredMethods": true
+ },
+ {
+  "name": "com.jcraft.jsch.DHG15256",
+  "allDeclaredConstructors": true,
+  "allPublicConstructors": true,
+  "allDeclaredMethods": true
+ },
+ {
+  "name": "com.jcraft.jsch.DHG15384",
+  "allDeclaredConstructors": true,
+  "allPublicConstructors": true,
+  "allDeclaredMethods": true
+ },
+ {
+  "name": "com.jcraft.jsch.DHG15N",
+  "allDeclaredConstructors": true,
+  "allPublicConstructors": true,
+  "allDeclaredMethods": true
+ },
+ {
+  "name": "com.jcraft.jsch.DHG16",
+  "allDeclaredConstructors": true,
+  "allPublicConstructors": true,
+  "allDeclaredMethods": true
+ },
+ {
+  "name": "com.jcraft.jsch.DHG16384",
+  "allDeclaredConstructors": true,
+  "allPublicConstructors": true,
+  "allDeclaredMethods": true
+ },
+ {
+  "name": "com.jcraft.jsch.DHG16N",
+  "allDeclaredConstructors": true,
+  "allPublicConstructors": true,
+  "allDeclaredMethods": true
+ },
+ {
+  "name": "com.jcraft.jsch.DHG17",
+  "allDeclaredConstructors": true,
+  "allPublicConstructors": true,
+  "allDeclaredMethods": true
+ },
+ {
+  "name": "com.jcraft.jsch.DHG18",
+  "allDeclaredConstructors": true,
+  "allPublicConstructors": true,
+  "allDeclaredMethods": true
+ },
+ {
+  "name": "com.jcraft.jsch.DHGEX",
+  "allDeclaredConstructors": true,
+  "allPublicConstructors": true,
+  "allDeclaredMethods": true
+ },
+ {
+  "name": "com.jcraft.jsch.DHGEX1",
+  "allDeclaredConstructors": true,
+  "allPublicConstructors": true,
+  "allDeclaredMethods": true
+ },
+ {
+  "name": "com.jcraft.jsch.DHGEX224",
+  "allDeclaredConstructors": true,
+  "allPublicConstructors": true,
+  "allDeclaredMethods": true
+ },
+ {
+  "name": "com.jcraft.jsch.DHGEX256",
+  "allDeclaredConstructors": true,
+  "allPublicConstructors": true,
+  "allDeclaredMethods": true
+ },
+ {
+  "name": "com.jcraft.jsch.DHGEX384",
+  "allDeclaredConstructors": true,
+  "allPublicConstructors": true,
+  "allDeclaredMethods": true
+ },
+ {
+  "name": "com.jcraft.jsch.DHGEX512",
+  "allDeclaredConstructors": true,
+  "allPublicConstructors": true,
+  "allDeclaredMethods": true
+ },
+ {
+  "name": "com.jcraft.jsch.DHGN",
+  "allDeclaredConstructors": true,
+  "allPublicConstructors": true,
+  "allDeclaredMethods": true
+ },
+ {
+  "name": "com.jcraft.jsch.DHXEC",
+  "allDeclaredConstructors": true,
+  "allPublicConstructors": true,
+  "allDeclaredMethods": true
+ },
+ {
+  "name": "com.jcraft.jsch.DHXECKEM",
+  "allDeclaredConstructors": true,
+  "allPublicConstructors": true,
+  "allDeclaredMethods": true
+ },
+ {
+  "name": "com.jcraft.jsch.ECDH",
+  "allDeclaredConstructors": true,
+  "allPublicConstructors": true,
+  "allDeclaredMethods": true
+ },
+ {
+  "name": "com.jcraft.jsch.ForwardedTCPIPDaemon",
+  "allDeclaredConstructors": true,
+  "allPublicConstructors": true,
+  "allDeclaredMethods": true
+ },
+ {
+  "name": "com.jcraft.jsch.GSSContext",
+  "allDeclaredConstructors": true,
+  "allPublicConstructors": true,
+  "allDeclaredMethods": true
+ },
+ {
+  "name": "com.jcraft.jsch.HASH",
+  "allDeclaredConstructors": true,
+  "allPublicConstructors": true,
+  "allDeclaredMethods": true
+ },
+ {
+  "name": "com.jcraft.jsch.HostKey",
+  "allDeclaredConstructors": true,
+  "allPublicConstructors": true,
+  "allDeclaredMethods": true
+ },
+ {
+  "name": "com.jcraft.jsch.HostKeyRepository",
+  "allDeclaredConstructors": true,
+  "allPublicConstructors": true,
+  "allDeclaredMethods": true
+ },
+ {
+  "name": "com.jcraft.jsch.IO",
+  "allDeclaredConstructors": true,
+  "allPublicConstructors": true,
+  "allDeclaredMethods": true
+ },
+ {
+  "name": "com.jcraft.jsch.Identity",
+  "allDeclaredConstructors": true,
+  "allPublicConstructors": true,
+  "allDeclaredMethods": true
+ },
+ {
+  "name": "com.jcraft.jsch.IdentityFile",
+  "allDeclaredConstructors": true,
+  "allPublicConstructors": true,
+  "allDeclaredMethods": true
+ },
+ {
+  "name": "com.jcraft.jsch.IdentityRepository",
+  "allDeclaredConstructors": true,
+  "allPublicConstructors": true,
+  "allDeclaredMethods": true
+ },
+ {
+  "name": "com.jcraft.jsch.IdentityRepositoryWrapper",
+  "allDeclaredConstructors": true,
+  "allPublicConstructors": true,
+  "allDeclaredMethods": true
+ },
+ {
+  "name": "com.jcraft.jsch.JSch",
+  "allDeclaredConstructors": true,
+  "allPublicConstructors": true,
+  "allDeclaredMethods": true
+ },
+ {
+  "name": "com.jcraft.jsch.JSch$1",
+  "allDeclaredConstructors": true,
+  "allPublicConstructors": true,
+  "allDeclaredMethods": true
+ },
+ {
+  "name": "com.jcraft.jsch.JSch$InstanceLogger",
+  "allDeclaredConstructors": true,
+  "allPublicConstructors": true,
+  "allDeclaredMethods": true
+ },
+ {
+  "name": "com.jcraft.jsch.JSchAlgoNegoFailException",
+  "allDeclaredConstructors": true,
+  "allPublicConstructors": true,
+  "allDeclaredMethods": true
+ },
+ {
+  "name": "com.jcraft.jsch.JSchAuthCancelException",
+  "allDeclaredConstructors": true,
+  "allPublicConstructors": true,
+  "allDeclaredMethods": true
+ },
+ {
+  "name": "com.jcraft.jsch.JSchChangedHostKeyException",
+  "allDeclaredConstructors": true,
+  "allPublicConstructors": true,
+  "allDeclaredMethods": true
+ },
+ {
+  "name": "com.jcraft.jsch.JSchException",
+  "allDeclaredConstructors": true,
+  "allPublicConstructors": true,
+  "allDeclaredMethods": true
+ },
+ {
+  "name": "com.jcraft.jsch.JSchHostKeyException",
+  "allDeclaredConstructors": true,
+  "allPublicConstructors": true,
+  "allDeclaredMethods": true
+ },
+ {
+  "name": "com.jcraft.jsch.JSchPartialAuthException",
+  "allDeclaredConstructors": true,
+  "allPublicConstructors": true,
+  "allDeclaredMethods": true
+ },
+ {
+  "name": "com.jcraft.jsch.JSchProxyException",
+  "allDeclaredConstructors": true,
+  "allPublicConstructors": true,
+  "allDeclaredMethods": true
+ },
+ {
+  "name": "com.jcraft.jsch.JSchRevokedHostKeyException",
+  "allDeclaredConstructors": true,
+  "allPublicConstructors": true,
+  "allDeclaredMethods": true
+ },
+ {
+  "name": "com.jcraft.jsch.JSchSessionDisconnectException",
+  "allDeclaredConstructors": true,
+  "allPublicConstructors": true,
+  "allDeclaredMethods": true
+ },
+ {
+  "name": "com.jcraft.jsch.JSchStrictKexException",
+  "allDeclaredConstructors": true,
+  "allPublicConstructors": true,
+  "allDeclaredMethods": true
+ },
+ {
+  "name": "com.jcraft.jsch.JSchUnknownHostKeyException",
+  "allDeclaredConstructors": true,
+  "allPublicConstructors": true,
+  "allDeclaredMethods": true
+ },
+ {
+  "name": "com.jcraft.jsch.JavaVersion",
+  "allDeclaredConstructors": true,
+  "allPublicConstructors": true,
+  "allDeclaredMethods": true
+ },
+ {
+  "name": "com.jcraft.jsch.JplLogger",
+  "allDeclaredConstructors": true,
+  "allPublicConstructors": true,
+  "allDeclaredMethods": true
+ },
+ {
+  "name": "com.jcraft.jsch.JulLogger",
+  "allDeclaredConstructors": true,
+  "allPublicConstructors": true,
+  "allDeclaredMethods": true
+ },
+ {
+  "name": "com.jcraft.jsch.KDF",
+  "allDeclaredConstructors": true,
+  "allPublicConstructors": true,
+  "allDeclaredMethods": true
+ },
+ {
+  "name": "com.jcraft.jsch.KEM",
+  "allDeclaredConstructors": true,
+  "allPublicConstructors": true,
+  "allDeclaredMethods": true
+ },
+ {
+  "name": "com.jcraft.jsch.KeyExchange",
+  "allDeclaredConstructors": true,
+  "allPublicConstructors": true,
+  "allDeclaredMethods": true
+ },
+ {
+  "name": "com.jcraft.jsch.KeyPair",
+  "allDeclaredConstructors": true,
+  "allPublicConstructors": true,
+  "allDeclaredMethods": true
+ },
+ {
+  "name": "com.jcraft.jsch.KeyPair$ASN1",
+  "allDeclaredConstructors": true,
+  "allPublicConstructors": true,
+  "allDeclaredMethods": true
+ },
+ {
+  "name": "com.jcraft.jsch.KeyPair$ASN1Exception",
+  "allDeclaredConstructors": true,
+  "allPublicConstructors": true,
+  "allDeclaredMethods": true
+ },
+ {
+  "name": "com.jcraft.jsch.KeyPairDSA",
+  "allDeclaredConstructors": true,
+  "allPublicConstructors": true,
+  "allDeclaredMethods": true
+ },
+ {
+  "name": "com.jcraft.jsch.KeyPairECDSA",
+  "allDeclaredConstructors": true,
+  "allPublicConstructors": true,
+  "allDeclaredMethods": true
+ },
+ {
+  "name": "com.jcraft.jsch.KeyPairEd25519",
+  "allDeclaredConstructors": true,
+  "allPublicConstructors": true,
+  "allDeclaredMethods": true
+ },
+ {
+  "name": "com.jcraft.jsch.KeyPairEd448",
+  "allDeclaredConstructors": true,
+  "allPublicConstructors": true,
+  "allDeclaredMethods": true
+ },
+ {
+  "name": "com.jcraft.jsch.KeyPairEdDSA",
+  "allDeclaredConstructors": true,
+  "allPublicConstructors": true,
+  "allDeclaredMethods": true
+ },
+ {
+  "name": "com.jcraft.jsch.KeyPairGenDSA",
+  "allDeclaredConstructors": true,
+  "allPublicConstructors": true,
+  "allDeclaredMethods": true
+ },
+ {
+  "name": "com.jcraft.jsch.KeyPairGenECDSA",
+  "allDeclaredConstructors": true,
+  "allPublicConstructors": true,
+  "allDeclaredMethods": true
+ },
+ {
+  "name": "com.jcraft.jsch.KeyPairGenEdDSA",
+  "allDeclaredConstructors": true,
+  "allPublicConstructors": true,
+  "allDeclaredMethods": true
+ },
+ {
+  "name": "com.jcraft.jsch.KeyPairGenRSA",
+  "allDeclaredConstructors": true,
+  "allPublicConstructors": true,
+  "allDeclaredMethods": true
+ },
+ {
+  "name": "com.jcraft.jsch.KeyPairPKCS8",
+  "allDeclaredConstructors": true,
+  "allPublicConstructors": true,
+  "allDeclaredMethods": true
+ },
+ {
+  "name": "com.jcraft.jsch.KeyPairRSA",
+  "allDeclaredConstructors": true,
+  "allPublicConstructors": true,
+  "allDeclaredMethods": true
+ },
+ {
+  "name": "com.jcraft.jsch.KnownHosts",
+  "allDeclaredConstructors": true,
+  "allPublicConstructors": true,
+  "allDeclaredMethods": true
+ },
+ {
+  "name": "com.jcraft.jsch.KnownHosts$HashedHostKey",
+  "allDeclaredConstructors": true,
+  "allPublicConstructors": true,
+  "allDeclaredMethods": true
+ },
+ {
+  "name": "com.jcraft.jsch.LocalIdentityRepository",
+  "allDeclaredConstructors": true,
+  "allPublicConstructors": true,
+  "allDeclaredMethods": true
+ },
+ {
+  "name": "com.jcraft.jsch.Logger",
+  "allDeclaredConstructors": true,
+  "allPublicConstructors": true,
+  "allDeclaredMethods": true
+ },
+ {
+  "name": "com.jcraft.jsch.MAC",
+  "allDeclaredConstructors": true,
+  "allPublicConstructors": true,
+  "allDeclaredMethods": true
+ },
+ {
+  "name": "com.jcraft.jsch.OpenSSHConfig",
+  "allDeclaredConstructors": true,
+  "allPublicConstructors": true,
+  "allDeclaredMethods": true
+ },
+ {
+  "name": "com.jcraft.jsch.OpenSSHConfig$MyConfig",
+  "allDeclaredConstructors": true,
+  "allPublicConstructors": true,
+  "allDeclaredMethods": true
+ },
+ {
+  "name": "com.jcraft.jsch.PBKDF",
+  "allDeclaredConstructors": true,
+  "allPublicConstructors": true,
+  "allDeclaredMethods": true
+ },
+ {
+  "name": "com.jcraft.jsch.PBKDF2",
+  "allDeclaredConstructors": true,
+  "allPublicConstructors": true,
+  "allDeclaredMethods": true
+ },
+ {
+  "name": "com.jcraft.jsch.Packet",
+  "allDeclaredConstructors": true,
+  "allPublicConstructors": true,
+  "allDeclaredMethods": true
+ },
+ {
+  "name": "com.jcraft.jsch.PortWatcher",
+  "allDeclaredConstructors": true,
+  "allPublicConstructors": true,
+  "allDeclaredMethods": true
+ },
+ {
+  "name": "com.jcraft.jsch.Proxy",
+  "allDeclaredConstructors": true,
+  "allPublicConstructors": true,
+  "allDeclaredMethods": true
+ },
+ {
+  "name": "com.jcraft.jsch.ProxyHTTP",
+  "allDeclaredConstructors": true,
+  "allPublicConstructors": true,
+  "allDeclaredMethods": true
+ },
+ {
+  "name": "com.jcraft.jsch.ProxySOCKS4",
+  "allDeclaredConstructors": true,
+  "allPublicConstructors": true,
+  "allDeclaredMethods": true
+ },
+ {
+  "name": "com.jcraft.jsch.ProxySOCKS5",
+  "allDeclaredConstructors": true,
+  "allPublicConstructors": true,
+  "allDeclaredMethods": true
+ },
+ {
+  "name": "com.jcraft.jsch.Random",
+  "allDeclaredConstructors": true,
+  "allPublicConstructors": true,
+  "allDeclaredMethods": true
+ },
+ {
+  "name": "com.jcraft.jsch.Request",
+  "allDeclaredConstructors": true,
+  "allPublicConstructors": true,
+  "allDeclaredMethods": true
+ },
+ {
+  "name": "com.jcraft.jsch.RequestAgentForwarding",
+  "allDeclaredConstructors": true,
+  "allPublicConstructors": true,
+  "allDeclaredMethods": true
+ },
+ {
+  "name": "com.jcraft.jsch.RequestEnv",
+  "allDeclaredConstructors": true,
+  "allPublicConstructors": true,
+  "allDeclaredMethods": true
+ },
+ {
+  "name": "com.jcraft.jsch.RequestExec",
+  "allDeclaredConstructors": true,
+  "allPublicConstructors": true,
+  "allDeclaredMethods": true
+ },
+ {
+  "name": "com.jcraft.jsch.RequestPtyReq",
+  "allDeclaredConstructors": true,
+  "allPublicConstructors": true,
+  "allDeclaredMethods": true
+ },
+ {
+  "name": "com.jcraft.jsch.RequestSftp",
+  "allDeclaredConstructors": true,
+  "allPublicConstructors": true,
+  "allDeclaredMethods": true
+ },
+ {
+  "name": "com.jcraft.jsch.RequestShell",
+  "allDeclaredConstructors": true,
+  "allPublicConstructors": true,
+  "allDeclaredMethods": true
+ },
+ {
+  "name": "com.jcraft.jsch.RequestSignal",
+  "allDeclaredConstructors": true,
+  "allPublicConstructors": true,
+  "allDeclaredMethods": true
+ },
+ {
+  "name": "com.jcraft.jsch.RequestSubsystem",
+  "allDeclaredConstructors": true,
+  "allPublicConstructors": true,
+  "allDeclaredMethods": true
+ },
+ {
+  "name": "com.jcraft.jsch.RequestWindowChange",
+  "allDeclaredConstructors": true,
+  "allPublicConstructors": true,
+  "allDeclaredMethods": true
+ },
+ {
+  "name": "com.jcraft.jsch.RequestX11",
+  "allDeclaredConstructors": true,
+  "allPublicConstructors": true,
+  "allDeclaredMethods": true
+ },
+ {
+  "name": "com.jcraft.jsch.SCrypt",
+  "allDeclaredConstructors": true,
+  "allPublicConstructors": true,
+  "allDeclaredMethods": true
+ },
+ {
+  "name": "com.jcraft.jsch.ServerSocketFactory",
+  "allDeclaredConstructors": true,
+  "allPublicConstructors": true,
+  "allDeclaredMethods": true
+ },
+ {
+  "name": "com.jcraft.jsch.Session",
+  "allDeclaredConstructors": true,
+  "allPublicConstructors": true,
+  "allDeclaredMethods": true
+ },
+ {
+  "name": "com.jcraft.jsch.Session$1",
+  "allDeclaredConstructors": true,
+  "allPublicConstructors": true,
+  "allDeclaredMethods": true
+ },
+ {
+  "name": "com.jcraft.jsch.Session$Forwarding",
+  "allDeclaredConstructors": true,
+  "allPublicConstructors": true,
+  "allDeclaredMethods": true
+ },
+ {
+  "name": "com.jcraft.jsch.Session$GlobalRequestReply",
+  "allDeclaredConstructors": true,
+  "allPublicConstructors": true,
+  "allDeclaredMethods": true
+ },
+ {
+  "name": "com.jcraft.jsch.SftpATTRS",
+  "allDeclaredConstructors": true,
+  "allPublicConstructors": true,
+  "allDeclaredMethods": true
+ },
+ {
+  "name": "com.jcraft.jsch.SftpException",
+  "allDeclaredConstructors": true,
+  "allPublicConstructors": true,
+  "allDeclaredMethods": true
+ },
+ {
+  "name": "com.jcraft.jsch.SftpProgressMonitor",
+  "allDeclaredConstructors": true,
+  "allPublicConstructors": true,
+  "allDeclaredMethods": true
+ },
+ {
+  "name": "com.jcraft.jsch.SftpStatVFS",
+  "allDeclaredConstructors": true,
+  "allPublicConstructors": true,
+  "allDeclaredMethods": true
+ },
+ {
+  "name": "com.jcraft.jsch.Signature",
+  "allDeclaredConstructors": true,
+  "allPublicConstructors": true,
+  "allDeclaredMethods": true
+ },
+ {
+  "name": "com.jcraft.jsch.SignatureDSA",
+  "allDeclaredConstructors": true,
+  "allPublicConstructors": true,
+  "allDeclaredMethods": true
+ },
+ {
+  "name": "com.jcraft.jsch.SignatureECDSA",
+  "allDeclaredConstructors": true,
+  "allPublicConstructors": true,
+  "allDeclaredMethods": true
+ },
+ {
+  "name": "com.jcraft.jsch.SignatureEdDSA",
+  "allDeclaredConstructors": true,
+  "allPublicConstructors": true,
+  "allDeclaredMethods": true
+ },
+ {
+  "name": "com.jcraft.jsch.SignatureRSA",
+  "allDeclaredConstructors": true,
+  "allPublicConstructors": true,
+  "allDeclaredMethods": true
+ },
+ {
+  "name": "com.jcraft.jsch.SocketFactory",
+  "allDeclaredConstructors": true,
+  "allPublicConstructors": true,
+  "allDeclaredMethods": true
+ },
+ {
+  "name": "com.jcraft.jsch.UIKeyboardInteractive",
+  "allDeclaredConstructors": true,
+  "allPublicConstructors": true,
+  "allDeclaredMethods": true
+ },
+ {
+  "name": "com.jcraft.jsch.USocketFactory",
+  "allDeclaredConstructors": true,
+  "allPublicConstructors": true,
+  "allDeclaredMethods": true
+ },
+ {
+  "name": "com.jcraft.jsch.UnixDomainSocketFactory",
+  "allDeclaredConstructors": true,
+  "allPublicConstructors": true,
+  "allDeclaredMethods": true
+ },
+ {
+  "name": "com.jcraft.jsch.UserAuth",
+  "allDeclaredConstructors": true,
+  "allPublicConstructors": true,
+  "allDeclaredMethods": true
+ },
+ {
+  "name": "com.jcraft.jsch.UserAuthGSSAPIWithMIC",
+  "allDeclaredConstructors": true,
+  "allPublicConstructors": true,
+  "allDeclaredMethods": true
+ },
+ {
+  "name": "com.jcraft.jsch.UserAuthKeyboardInteractive",
+  "allDeclaredConstructors": true,
+  "allPublicConstructors": true,
+  "allDeclaredMethods": true
+ },
+ {
+  "name": "com.jcraft.jsch.UserAuthNone",
+  "allDeclaredConstructors": true,
+  "allPublicConstructors": true,
+  "allDeclaredMethods": true
+ },
+ {
+  "name": "com.jcraft.jsch.UserAuthPassword",
+  "allDeclaredConstructors": true,
+  "allPublicConstructors": true,
+  "allDeclaredMethods": true
+ },
+ {
+  "name": "com.jcraft.jsch.UserAuthPublicKey",
+  "allDeclaredConstructors": true,
+  "allPublicConstructors": true,
+  "allDeclaredMethods": true
+ },
+ {
+  "name": "com.jcraft.jsch.UserInfo",
+  "allDeclaredConstructors": true,
+  "allPublicConstructors": true,
+  "allDeclaredMethods": true
+ },
+ {
+  "name": "com.jcraft.jsch.Util",
+  "allDeclaredConstructors": true,
+  "allPublicConstructors": true,
+  "allDeclaredMethods": true
+ },
+ {
+  "name": "com.jcraft.jsch.Version",
+  "allDeclaredConstructors": true,
+  "allPublicConstructors": true,
+  "allDeclaredMethods": true
+ },
+ {
+  "name": "com.jcraft.jsch.XDH",
+  "allDeclaredConstructors": true,
+  "allPublicConstructors": true,
+  "allDeclaredMethods": true
+ },
+ {
+  "name": "com.jcraft.jsch.annotations.SuppressForbiddenApi",
+  "allDeclaredConstructors": true,
+  "allPublicConstructors": true,
+  "allDeclaredMethods": true
+ },
+ {
+  "name": "com.jcraft.jsch.jbcrypt.BCrypt",
+  "allDeclaredConstructors": true,
+  "allPublicConstructors": true,
+  "allDeclaredMethods": true
+ },
+ {
+  "name": "com.jcraft.jsch.jbcrypt.JBCrypt",
+  "allDeclaredConstructors": true,
+  "allPublicConstructors": true,
+  "allDeclaredMethods": true
+ },
+ {
+  "name": "com.jcraft.jsch.jce.AES128CBC",
+  "allDeclaredConstructors": true,
+  "allPublicConstructors": true,
+  "allDeclaredMethods": true
+ },
+ {
+  "name": "com.jcraft.jsch.jce.AES128CTR",
+  "allDeclaredConstructors": true,
+  "allPublicConstructors": true,
+  "allDeclaredMethods": true
+ },
+ {
+  "name": "com.jcraft.jsch.jce.AES128GCM",
+  "allDeclaredConstructors": true,
+  "allPublicConstructors": true,
+  "allDeclaredMethods": true
+ },
+ {
+  "name": "com.jcraft.jsch.jce.AES192CBC",
+  "allDeclaredConstructors": true,
+  "allPublicConstructors": true,
+  "allDeclaredMethods": true
+ },
+ {
+  "name": "com.jcraft.jsch.jce.AES192CTR",
+  "allDeclaredConstructors": true,
+  "allPublicConstructors": true,
+  "allDeclaredMethods": true
+ },
+ {
+  "name": "com.jcraft.jsch.jce.AES256CBC",
+  "allDeclaredConstructors": true,
+  "allPublicConstructors": true,
+  "allDeclaredMethods": true
+ },
+ {
+  "name": "com.jcraft.jsch.jce.AES256CTR",
+  "allDeclaredConstructors": true,
+  "allPublicConstructors": true,
+  "allDeclaredMethods": true
+ },
+ {
+  "name": "com.jcraft.jsch.jce.AES256GCM",
+  "allDeclaredConstructors": true,
+  "allPublicConstructors": true,
+  "allDeclaredMethods": true
+ },
+ {
+  "name": "com.jcraft.jsch.jce.AESGCM",
+  "allDeclaredConstructors": true,
+  "allPublicConstructors": true,
+  "allDeclaredMethods": true
+ },
+ {
+  "name": "com.jcraft.jsch.jce.ARCFOUR",
+  "allDeclaredConstructors": true,
+  "allPublicConstructors": true,
+  "allDeclaredMethods": true
+ },
+ {
+  "name": "com.jcraft.jsch.jce.ARCFOUR128",
+  "allDeclaredConstructors": true,
+  "allPublicConstructors": true,
+  "allDeclaredMethods": true
+ },
+ {
+  "name": "com.jcraft.jsch.jce.ARCFOUR256",
+  "allDeclaredConstructors": true,
+  "allPublicConstructors": true,
+  "allDeclaredMethods": true
+ },
+ {
+  "name": "com.jcraft.jsch.jce.BlowfishCBC",
+  "allDeclaredConstructors": true,
+  "allPublicConstructors": true,
+  "allDeclaredMethods": true
+ },
+ {
+  "name": "com.jcraft.jsch.jce.BlowfishCTR",
+  "allDeclaredConstructors": true,
+  "allPublicConstructors": true,
+  "allDeclaredMethods": true
+ },
+ {
+  "name": "com.jcraft.jsch.jce.DH",
+  "allDeclaredConstructors": true,
+  "allPublicConstructors": true,
+  "allDeclaredMethods": true
+ },
+ {
+  "name": "com.jcraft.jsch.jce.ECDH256",
+  "allDeclaredConstructors": true,
+  "allPublicConstructors": true,
+  "allDeclaredMethods": true
+ },
+ {
+  "name": "com.jcraft.jsch.jce.ECDH384",
+  "allDeclaredConstructors": true,
+  "allPublicConstructors": true,
+  "allDeclaredMethods": true
+ },
+ {
+  "name": "com.jcraft.jsch.jce.ECDH521",
+  "allDeclaredConstructors": true,
+  "allPublicConstructors": true,
+  "allDeclaredMethods": true
+ },
+ {
+  "name": "com.jcraft.jsch.jce.ECDHN",
+  "allDeclaredConstructors": true,
+  "allPublicConstructors": true,
+  "allDeclaredMethods": true
+ },
+ {
+  "name": "com.jcraft.jsch.jce.HMAC",
+  "allDeclaredConstructors": true,
+  "allPublicConstructors": true,
+  "allDeclaredMethods": true
+ },
+ {
+  "name": "com.jcraft.jsch.jce.HMACMD5",
+  "allDeclaredConstructors": true,
+  "allPublicConstructors": true,
+  "allDeclaredMethods": true
+ },
+ {
+  "name": "com.jcraft.jsch.jce.HMACMD596",
+  "allDeclaredConstructors": true,
+  "allPublicConstructors": true,
+  "allDeclaredMethods": true
+ },
+ {
+  "name": "com.jcraft.jsch.jce.HMACMD596ETM",
+  "allDeclaredConstructors": true,
+  "allPublicConstructors": true,
+  "allDeclaredMethods": true
+ },
+ {
+  "name": "com.jcraft.jsch.jce.HMACMD5ETM",
+  "allDeclaredConstructors": true,
+  "allPublicConstructors": true,
+  "allDeclaredMethods": true
+ },
+ {
+  "name": "com.jcraft.jsch.jce.HMACSHA1",
+  "allDeclaredConstructors": true,
+  "allPublicConstructors": true,
+  "allDeclaredMethods": true
+ },
+ {
+  "name": "com.jcraft.jsch.jce.HMACSHA196",
+  "allDeclaredConstructors": true,
+  "allPublicConstructors": true,
+  "allDeclaredMethods": true
+ },
+ {
+  "name": "com.jcraft.jsch.jce.HMACSHA196ETM",
+  "allDeclaredConstructors": true,
+  "allPublicConstructors": true,
+  "allDeclaredMethods": true
+ },
+ {
+  "name": "com.jcraft.jsch.jce.HMACSHA1ETM",
+  "allDeclaredConstructors": true,
+  "allPublicConstructors": true,
+  "allDeclaredMethods": true
+ },
+ {
+  "name": "com.jcraft.jsch.jce.HMACSHA224SSHCOM",
+  "allDeclaredConstructors": true,
+  "allPublicConstructors": true,
+  "allDeclaredMethods": true
+ },
+ {
+  "name": "com.jcraft.jsch.jce.HMACSHA256",
+  "allDeclaredConstructors": true,
+  "allPublicConstructors": true,
+  "allDeclaredMethods": true
+ },
+ {
+  "name": "com.jcraft.jsch.jce.HMACSHA2562SSHCOM",
+  "allDeclaredConstructors": true,
+  "allPublicConstructors": true,
+  "allDeclaredMethods": true
+ },
+ {
+  "name": "com.jcraft.jsch.jce.HMACSHA256ETM",
+  "allDeclaredConstructors": true,
+  "allPublicConstructors": true,
+  "allDeclaredMethods": true
+ },
+ {
+  "name": "com.jcraft.jsch.jce.HMACSHA256SSHCOM",
+  "allDeclaredConstructors": true,
+  "allPublicConstructors": true,
+  "allDeclaredMethods": true
+ },
+ {
+  "name": "com.jcraft.jsch.jce.HMACSHA384SSHCOM",
+  "allDeclaredConstructors": true,
+  "allPublicConstructors": true,
+  "allDeclaredMethods": true
+ },
+ {
+  "name": "com.jcraft.jsch.jce.HMACSHA512",
+  "allDeclaredConstructors": true,
+  "allPublicConstructors": true,
+  "allDeclaredMethods": true
+ },
+ {
+  "name": "com.jcraft.jsch.jce.HMACSHA512ETM",
+  "allDeclaredConstructors": true,
+  "allPublicConstructors": true,
+  "allDeclaredMethods": true
+ },
+ {
+  "name": "com.jcraft.jsch.jce.HMACSHA512SSHCOM",
+  "allDeclaredConstructors": true,
+  "allPublicConstructors": true,
+  "allDeclaredMethods": true
+ },
+ {
+  "name": "com.jcraft.jsch.jce.KeyPairGenDSA",
+  "allDeclaredConstructors": true,
+  "allPublicConstructors": true,
+  "allDeclaredMethods": true
+ },
+ {
+  "name": "com.jcraft.jsch.jce.KeyPairGenECDSA",
+  "allDeclaredConstructors": true,
+  "allPublicConstructors": true,
+  "allDeclaredMethods": true
+ },
+ {
+  "name": "com.jcraft.jsch.jce.KeyPairGenEdDSA",
+  "allDeclaredConstructors": true,
+  "allPublicConstructors": true,
+  "allDeclaredMethods": true
+ },
+ {
+  "name": "com.jcraft.jsch.jce.KeyPairGenRSA",
+  "allDeclaredConstructors": true,
+  "allPublicConstructors": true,
+  "allDeclaredMethods": true
+ },
+ {
+  "name": "com.jcraft.jsch.jce.MD5",
+  "allDeclaredConstructors": true,
+  "allPublicConstructors": true,
+  "allDeclaredMethods": true
+ },
+ {
+  "name": "com.jcraft.jsch.jce.PBKDF",
+  "allDeclaredConstructors": true,
+  "allPublicConstructors": true,
+  "allDeclaredMethods": true
+ },
+ {
+  "name": "com.jcraft.jsch.jce.PBKDF2",
+  "allDeclaredConstructors": true,
+  "allPublicConstructors": true,
+  "allDeclaredMethods": true
+ },
+ {
+  "name": "com.jcraft.jsch.jce.PBKDF2HMACSHA1",
+  "allDeclaredConstructors": true,
+  "allPublicConstructors": true,
+  "allDeclaredMethods": true
+ },
+ {
+  "name": "com.jcraft.jsch.jce.PBKDF2HMACSHA224",
+  "allDeclaredConstructors": true,
+  "allPublicConstructors": true,
+  "allDeclaredMethods": true
+ },
+ {
+  "name": "com.jcraft.jsch.jce.PBKDF2HMACSHA256",
+  "allDeclaredConstructors": true,
+  "allPublicConstructors": true,
+  "allDeclaredMethods": true
+ },
+ {
+  "name": "com.jcraft.jsch.jce.PBKDF2HMACSHA384",
+  "allDeclaredConstructors": true,
+  "allPublicConstructors": true,
+  "allDeclaredMethods": true
+ },
+ {
+  "name": "com.jcraft.jsch.jce.PBKDF2HMACSHA512",
+  "allDeclaredConstructors": true,
+  "allPublicConstructors": true,
+  "allDeclaredMethods": true
+ },
+ {
+  "name": "com.jcraft.jsch.jce.PBKDF2HMACSHA512224",
+  "allDeclaredConstructors": true,
+  "allPublicConstructors": true,
+  "allDeclaredMethods": true
+ },
+ {
+  "name": "com.jcraft.jsch.jce.PBKDF2HMACSHA512256",
+  "allDeclaredConstructors": true,
+  "allPublicConstructors": true,
+  "allDeclaredMethods": true
+ },
+ {
+  "name": "com.jcraft.jsch.jce.Random",
+  "allDeclaredConstructors": true,
+  "allPublicConstructors": true,
+  "allDeclaredMethods": true
+ },
+ {
+  "name": "com.jcraft.jsch.jce.SHA1",
+  "allDeclaredConstructors": true,
+  "allPublicConstructors": true,
+  "allDeclaredMethods": true
+ },
+ {
+  "name": "com.jcraft.jsch.jce.SHA224",
+  "allDeclaredConstructors": true,
+  "allPublicConstructors": true,
+  "allDeclaredMethods": true
+ },
+ {
+  "name": "com.jcraft.jsch.jce.SHA256",
+  "allDeclaredConstructors": true,
+  "allPublicConstructors": true,
+  "allDeclaredMethods": true
+ },
+ {
+  "name": "com.jcraft.jsch.jce.SHA384",
+  "allDeclaredConstructors": true,
+  "allPublicConstructors": true,
+  "allDeclaredMethods": true
+ },
+ {
+  "name": "com.jcraft.jsch.jce.SHA512",
+  "allDeclaredConstructors": true,
+  "allPublicConstructors": true,
+  "allDeclaredMethods": true
+ },
+ {
+  "name": "com.jcraft.jsch.jce.SignatureDSA",
+  "allDeclaredConstructors": true,
+  "allPublicConstructors": true,
+  "allDeclaredMethods": true
+ },
+ {
+  "name": "com.jcraft.jsch.jce.SignatureECDSA256",
+  "allDeclaredConstructors": true,
+  "allPublicConstructors": true,
+  "allDeclaredMethods": true
+ },
+ {
+  "name": "com.jcraft.jsch.jce.SignatureECDSA384",
+  "allDeclaredConstructors": true,
+  "allPublicConstructors": true,
+  "allDeclaredMethods": true
+ },
+ {
+  "name": "com.jcraft.jsch.jce.SignatureECDSA521",
+  "allDeclaredConstructors": true,
+  "allPublicConstructors": true,
+  "allDeclaredMethods": true
+ },
+ {
+  "name": "com.jcraft.jsch.jce.SignatureECDSAN",
+  "allDeclaredConstructors": true,
+  "allPublicConstructors": true,
+  "allDeclaredMethods": true
+ },
+ {
+  "name": "com.jcraft.jsch.jce.SignatureEd25519",
+  "allDeclaredConstructors": true,
+  "allPublicConstructors": true,
+  "allDeclaredMethods": true
+ },
+ {
+  "name": "com.jcraft.jsch.jce.SignatureEd448",
+  "allDeclaredConstructors": true,
+  "allPublicConstructors": true,
+  "allDeclaredMethods": true
+ },
+ {
+  "name": "com.jcraft.jsch.jce.SignatureRSA",
+  "allDeclaredConstructors": true,
+  "allPublicConstructors": true,
+  "allDeclaredMethods": true
+ },
+ {
+  "name": "com.jcraft.jsch.jce.SignatureRSAN",
+  "allDeclaredConstructors": true,
+  "allPublicConstructors": true,
+  "allDeclaredMethods": true
+ },
+ {
+  "name": "com.jcraft.jsch.jce.SignatureRSASHA224SSHCOM",
+  "allDeclaredConstructors": true,
+  "allPublicConstructors": true,
+  "allDeclaredMethods": true
+ },
+ {
+  "name": "com.jcraft.jsch.jce.SignatureRSASHA256",
+  "allDeclaredConstructors": true,
+  "allPublicConstructors": true,
+  "allDeclaredMethods": true
+ },
+ {
+  "name": "com.jcraft.jsch.jce.SignatureRSASHA256SSHCOM",
+  "allDeclaredConstructors": true,
+  "allPublicConstructors": true,
+  "allDeclaredMethods": true
+ },
+ {
+  "name": "com.jcraft.jsch.jce.SignatureRSASHA384SSHCOM",
+  "allDeclaredConstructors": true,
+  "allPublicConstructors": true,
+  "allDeclaredMethods": true
+ },
+ {
+  "name": "com.jcraft.jsch.jce.SignatureRSASHA512",
+  "allDeclaredConstructors": true,
+  "allPublicConstructors": true,
+  "allDeclaredMethods": true
+ },
+ {
+  "name": "com.jcraft.jsch.jce.SignatureRSASHA512SSHCOM",
+  "allDeclaredConstructors": true,
+  "allPublicConstructors": true,
+  "allDeclaredMethods": true
+ },
+ {
+  "name": "com.jcraft.jsch.jce.TripleDESCBC",
+  "allDeclaredConstructors": true,
+  "allPublicConstructors": true,
+  "allDeclaredMethods": true
+ },
+ {
+  "name": "com.jcraft.jsch.jce.TripleDESCTR",
+  "allDeclaredConstructors": true,
+  "allPublicConstructors": true,
+  "allDeclaredMethods": true
+ },
+ {
+  "name": "com.jcraft.jsch.jce.Util",
+  "allDeclaredConstructors": true,
+  "allPublicConstructors": true,
+  "allDeclaredMethods": true
+ },
+ {
+  "name": "com.jcraft.jsch.jce.XDH",
+  "allDeclaredConstructors": true,
+  "allPublicConstructors": true,
+  "allDeclaredMethods": true
+ },
+ {
+  "name": "com.jcraft.jsch.jgss.GSSContextKrb5",
+  "allDeclaredConstructors": true,
+  "allPublicConstructors": true,
+  "allDeclaredMethods": true
+ },
+ {
+  "name": "com.jcraft.jsch.juz.Compression",
+  "allDeclaredConstructors": true,
+  "allPublicConstructors": true,
+  "allDeclaredMethods": true
+ },
+ {
+  "name": "com.jcraft.jsch.jzlib.Adler32",
+  "allDeclaredConstructors": true,
+  "allPublicConstructors": true,
+  "allDeclaredMethods": true
+ },
+ {
+  "name": "com.jcraft.jsch.jzlib.CRC32",
+  "allDeclaredConstructors": true,
+  "allPublicConstructors": true,
+  "allDeclaredMethods": true
+ },
+ {
+  "name": "com.jcraft.jsch.jzlib.Checksum",
+  "allDeclaredConstructors": true,
+  "allPublicConstructors": true,
+  "allDeclaredMethods": true
+ },
+ {
+  "name": "com.jcraft.jsch.jzlib.Compression",
+  "allDeclaredConstructors": true,
+  "allPublicConstructors": true,
+  "allDeclaredMethods": true
+ },
+ {
+  "name": "com.jcraft.jsch.jzlib.Deflate",
+  "allDeclaredConstructors": true,
+  "allPublicConstructors": true,
+  "allDeclaredMethods": true
+ },
+ {
+  "name": "com.jcraft.jsch.jzlib.Deflate$Config",
+  "allDeclaredConstructors": true,
+  "allPublicConstructors": true,
+  "allDeclaredMethods": true
+ },
+ {
+  "name": "com.jcraft.jsch.jzlib.Deflater",
+  "allDeclaredConstructors": true,
+  "allPublicConstructors": true,
+  "allDeclaredMethods": true
+ },
+ {
+  "name": "com.jcraft.jsch.jzlib.DeflaterOutputStream",
+  "allDeclaredConstructors": true,
+  "allPublicConstructors": true,
+  "allDeclaredMethods": true
+ },
+ {
+  "name": "com.jcraft.jsch.jzlib.GZIPException",
+  "allDeclaredConstructors": true,
+  "allPublicConstructors": true,
+  "allDeclaredMethods": true
+ },
+ {
+  "name": "com.jcraft.jsch.jzlib.GZIPHeader",
+  "allDeclaredConstructors": true,
+  "allPublicConstructors": true,
+  "allDeclaredMethods": true
+ },
+ {
+  "name": "com.jcraft.jsch.jzlib.InfBlocks",
+  "allDeclaredConstructors": true,
+  "allPublicConstructors": true,
+  "allDeclaredMethods": true
+ },
+ {
+  "name": "com.jcraft.jsch.jzlib.InfCodes",
+  "allDeclaredConstructors": true,
+  "allPublicConstructors": true,
+  "allDeclaredMethods": true
+ },
+ {
+  "name": "com.jcraft.jsch.jzlib.InfTree",
+  "allDeclaredConstructors": true,
+  "allPublicConstructors": true,
+  "allDeclaredMethods": true
+ },
+ {
+  "name": "com.jcraft.jsch.jzlib.Inflate",
+  "allDeclaredConstructors": true,
+  "allPublicConstructors": true,
+  "allDeclaredMethods": true
+ },
+ {
+  "name": "com.jcraft.jsch.jzlib.Inflate$Return",
+  "allDeclaredConstructors": true,
+  "allPublicConstructors": true,
+  "allDeclaredMethods": true
+ },
+ {
+  "name": "com.jcraft.jsch.jzlib.Inflater",
+  "allDeclaredConstructors": true,
+  "allPublicConstructors": true,
+  "allDeclaredMethods": true
+ },
+ {
+  "name": "com.jcraft.jsch.jzlib.InflaterInputStream",
+  "allDeclaredConstructors": true,
+  "allPublicConstructors": true,
+  "allDeclaredMethods": true
+ },
+ {
+  "name": "com.jcraft.jsch.jzlib.JZlib",
+  "allDeclaredConstructors": true,
+  "allPublicConstructors": true,
+  "allDeclaredMethods": true
+ },
+ {
+  "name": "com.jcraft.jsch.jzlib.JZlib$WrapperType",
+  "allDeclaredConstructors": true,
+  "allPublicConstructors": true,
+  "allDeclaredMethods": true
+ },
+ {
+  "name": "com.jcraft.jsch.jzlib.StaticTree",
+  "allDeclaredConstructors": true,
+  "allPublicConstructors": true,
+  "allDeclaredMethods": true
+ },
+ {
+  "name": "com.jcraft.jsch.jzlib.Tree",
+  "allDeclaredConstructors": true,
+  "allPublicConstructors": true,
+  "allDeclaredMethods": true
+ },
+ {
+  "name": "com.jcraft.jsch.jzlib.ZStream",
+  "allDeclaredConstructors": true,
+  "allPublicConstructors": true,
+  "allDeclaredMethods": true
+ }
+]

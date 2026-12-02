@@ -10,6 +10,18 @@ public class DatabaseDbTableDataRequest {
   @NotBlank(message = "Table name is required field")
   public String tableName;
 
+  /** Owning schema (MySQL: database). Optional, but required to disambiguate duplicate names. */
+  @QueryParam("schema")
+  public String schema;
+
+  /**
+   * false → skip the COUNT(*) (a full scan on big tables) and return count = -1; used when paging
+   * with an already-known total. hasNext is then derived by fetching one extra row.
+   */
+  @QueryParam("withCount")
+  @DefaultValue("true")
+  public Boolean withCount;
+
   @QueryParam("limit")
   @DefaultValue("10")
   public Integer limit;

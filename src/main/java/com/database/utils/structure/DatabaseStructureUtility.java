@@ -11,7 +11,6 @@ import com.database.dto.response.structure.DatabaseTableDataResponse;
 import com.database.dto.response.structure.DatabaseTableDependentTableResponse;
 import com.database.dto.response.structure.DatabaseTableListResponse;
 import com.database.dto.response.structure.DatabaseTablePropertiesColumnResource;
-import com.database.utils.database.DatabaseConnectionUtility;
 import com.shared.exceptions.ValidationException;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
@@ -23,226 +22,127 @@ import java.sql.ResultSetMetaData;
 import java.sql.SQLException;
 import java.sql.Statement;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.TreeMap;
 import java.util.stream.Collectors;
 
+/**
+ * Schema introspection + table data preview, for every supported engine.
+ *
+ * <p>Every per-table method takes a {@code schema} (MySQL: database) and resolves the table through
+ * {@link TableLocator}, then passes the resolved catalog/schema into every DatabaseMetaData call.
+ * Never call metadata with {@code (null, null, tableName)}: that merges same-named tables across
+ * schemas and treats {@code _} / {@code %} in names as wildcards.
+ */
 @ApplicationScoped
 public class DatabaseStructureUtility {
 
-  @Inject DatabaseConnectionUtility databaseConnectionUtility;
+  @Inject TableLocator tableLocator;
 
-  private enum SqlDialect {
-    POSTGRES,
-    MYSQL,
-    MSSQL,
-    ORACLE
-  }
-
-  private SqlDialect getSqlDialect(Connection connection) throws SQLException {
-    String productName = connection.getMetaData().getDatabaseProductName();
-    if (productName == null) {
-      return SqlDialect.POSTGRES;
-    }
-    String product = productName.toLowerCase();
-    if (product.contains("microsoft")) {
-      return SqlDialect.MSSQL;
-    }
-    if (product.contains("oracle")) {
-      return SqlDialect.ORACLE;
-    }
-    if (product.contains("mysql")) {
-      return SqlDialect.MYSQL;
-    }
-    return SqlDialect.POSTGRES;
-  }
-
-  /**
-   * Wrap a (already quoted) column in a dialect-appropriate cast to text so case-insensitive LIKE/=
-   * search works on any column type, not just strings.
-   */
-  private String castToText(SqlDialect dialect, String quotedCol) {
-    switch (dialect) {
-      case MYSQL:
-        return "CAST(" + quotedCol + " AS CHAR)";
-      case MSSQL:
-        return "CAST(" + quotedCol + " AS NVARCHAR(MAX))";
-      case ORACLE:
-        return "TO_CHAR(" + quotedCol + ")";
-      case POSTGRES:
-      default:
-        return "CAST(" + quotedCol + " AS TEXT)";
-    }
-  }
-
-  /**
-   * Quote a single identifier for the dialect. MySQL rejects ANSI double quotes under its default
-   * sql_mode (they're string literals there), so it needs backticks; every other supported engine
-   * uses double quotes. The escape doubles any embedded quote char so names are always safe.
-   */
-  private String quoteIdent(SqlDialect dialect, String name) {
-    if (dialect == SqlDialect.MYSQL) {
-      return "`" + name.replace("`", "``") + "`";
-    }
-    return "\"" + name.replace("\"", "\"\"") + "\"";
-  }
-
-  /** Build a dialect-quoted, optionally schema/catalog-qualified table reference. */
-  private String qualifiedName(SqlDialect dialect, String container, String table) {
-    return (container == null || container.isEmpty())
-        ? quoteIdent(dialect, table)
-        : quoteIdent(dialect, container) + "." + quoteIdent(dialect, table);
-  }
-
-  /**
-   * Collect the tables of one namespace (a schema for Postgres/MSSQL/Oracle, a catalog/database for
-   * MySQL) with per-table row and column counts. Shared by both branches of getDatabaseTableList.
-   */
-  private List<DatabaseTableListResponse> collectTables(
-      Connection connection,
-      DatabaseMetaData meta,
-      SqlDialect dialect,
-      String catalog,
-      String schema)
-      throws SQLException {
-
-    List<DatabaseTableListResponse> tables = new ArrayList<>();
-    // For MySQL the namespace is the catalog; for the others it's the schema.
-    String container = dialect == SqlDialect.MYSQL ? catalog : schema;
-
-    try (ResultSet tableRs = meta.getTables(catalog, schema, "%", new String[] {"TABLE"})) {
-      while (tableRs.next()) {
-        String tableName = tableRs.getString("TABLE_NAME");
-        String qualifiedTable = qualifiedName(dialect, container, tableName);
-
-        long rowCount = 0;
-        try (Statement st = connection.createStatement();
-            ResultSet countRs = st.executeQuery("SELECT COUNT(*) FROM " + qualifiedTable)) {
-          if (countRs.next()) {
-            rowCount = countRs.getLong(1);
-          }
-        }
-
-        int columnCount = 0;
-        try (ResultSet columnRs = meta.getColumns(catalog, schema, tableName, "%")) {
-          while (columnRs.next()) {
-            columnCount++;
-          }
-        }
-
-        tables.add(new DatabaseTableListResponse(tableName, rowCount, columnCount));
-      }
-    }
-    return tables;
-  }
+  // --- table list -------------------------------------------------------------
 
   public List<DatabaseSchemaTableListResponse> getDatabaseTableList(Connection connection)
       throws SQLException {
-
     List<DatabaseSchemaTableListResponse> results = new ArrayList<>();
     DatabaseMetaData meta = connection.getMetaData();
-    SqlDialect dialect = getSqlDialect(connection);
+    SqlDialect dialect = SqlDialect.of(connection);
 
-    // MySQL exposes databases as JDBC *catalogs*, not schemas — meta.getSchemas() is empty there,
-    // so the schema-based enumeration below finds nothing. Enumerate the connected database's
-    // tables via the catalog instead and present it as a single namespace.
-    if (dialect == SqlDialect.MYSQL) {
-      String catalog = connection.getCatalog();
+    for (String ns : userNamespaces(connection)) {
+      String catalog = dialect.namespacesByCatalog() ? ns : null;
+      String schema = dialect.namespacesByCatalog() ? null : ns;
       results.add(
           new DatabaseSchemaTableListResponse(
-              catalog, collectTables(connection, meta, dialect, catalog, null)));
-      return results;
+              ns, collectTables(connection, meta, dialect, catalog, schema, ns)));
     }
+    return results;
+  }
 
-    // Oracle equates schemas with database users, so getSchemas() returns dozens of
-    // Oracle-maintained system users (SYS, MDSYS, XDB, ...). Querying those directly can
-    // throw (e.g. ORA-22812 on nested-table system objects), so only list user-created ones.
+  /**
+   * The namespaces a user browses: the connected database for MySQL (databases are JDBC catalogs
+   * and getSchemas() is empty); user-created schemas for Oracle (schemas = users, and the dozens of
+   * Oracle-maintained ones can throw on access, e.g. ORA-22812); all non-system schemas otherwise.
+   */
+  public List<String> userNamespaces(Connection connection) throws SQLException {
+    SqlDialect dialect = SqlDialect.of(connection);
+    if (dialect.namespacesByCatalog()) {
+      return List.of(connection.getCatalog());
+    }
     Set<String> oracleUserSchemas = null;
     if (dialect == SqlDialect.ORACLE) {
       oracleUserSchemas = new HashSet<>();
       try (Statement st = connection.createStatement();
           ResultSet rs =
               st.executeQuery("SELECT USERNAME FROM ALL_USERS WHERE ORACLE_MAINTAINED = 'N'")) {
-        while (rs.next()) {
-          oracleUserSchemas.add(rs.getString("USERNAME"));
-        }
+        while (rs.next()) oracleUserSchemas.add(rs.getString("USERNAME"));
       }
     }
-
-    try (ResultSet schemaRs = meta.getSchemas()) {
-
+    List<String> schemas = new ArrayList<>();
+    try (ResultSet schemaRs = connection.getMetaData().getSchemas()) {
       while (schemaRs.next()) {
-
         String schemaName = schemaRs.getString("TABLE_SCHEM");
-
-        if ("information_schema".equalsIgnoreCase(schemaName) || schemaName.startsWith("pg_")) {
-          continue;
-        }
-        if (oracleUserSchemas != null && !oracleUserSchemas.contains(schemaName)) {
-          continue;
-        }
-
-        results.add(
-            new DatabaseSchemaTableListResponse(
-                schemaName, collectTables(connection, meta, dialect, null, schemaName)));
+        if (TableLocator.isSystemSchema(schemaName)) continue;
+        if (oracleUserSchemas != null && !oracleUserSchemas.contains(schemaName)) continue;
+        schemas.add(schemaName);
       }
     }
-
-    return results;
+    return schemas;
   }
 
-  public boolean isTableNameExist(Connection connection, String tableName) throws SQLException {
-    DatabaseMetaData meta = connection.getMetaData();
-    try (ResultSet rs = meta.getTables(null, null, tableName, new String[] {"TABLE"})) {
-      return rs.next();
+  /**
+   * Tables + views of one namespace with column counts (one bulk getColumns call, not one per
+   * table) and estimated row counts from engine statistics (no COUNT(*) per table).
+   */
+  private List<DatabaseTableListResponse> collectTables(
+      Connection connection,
+      DatabaseMetaData meta,
+      SqlDialect dialect,
+      String catalog,
+      String schema,
+      String namespace)
+      throws SQLException {
+    String schemaPattern = TableLocator.escape(meta, schema);
+
+    Map<String, Long> columnCounts = new HashMap<>();
+    try (ResultSet rs = meta.getColumns(catalog, schemaPattern, "%", "%")) {
+      while (rs.next()) columnCounts.merge(rs.getString("TABLE_NAME"), 1L, Long::sum);
     }
+    Map<String, Long> estimates = RowCountEstimator.estimate(connection, dialect, namespace);
+
+    List<DatabaseTableListResponse> tables = new ArrayList<>();
+    try (ResultSet rs = meta.getTables(catalog, schemaPattern, "%", TableLocator.TABLE_AND_VIEW)) {
+      while (rs.next()) {
+        String tableName = rs.getString("TABLE_NAME");
+        String type = TableLocator.normaliseType(rs.getString("TABLE_TYPE"));
+        long rows = "VIEW".equals(type) ? -1L : estimates.getOrDefault(tableName, -1L);
+        tables.add(
+            new DatabaseTableListResponse(
+                tableName, namespace, type, rows, columnCounts.getOrDefault(tableName, 0L)));
+      }
+    }
+    return tables;
   }
+
+  // --- columns ----------------------------------------------------------------
 
   public List<DatabaseTablePropertiesColumnResource> getDatabaseTableColumnPropertyDetails(
-      Connection connection, String tableName) throws SQLException {
-
-    if (!this.isTableNameExist(connection, tableName)) {
-      throw new ValidationException("Invalid tableName");
-    }
-    List<DatabaseTablePropertiesColumnResource> results = new ArrayList<>();
+      Connection connection, String schema, String tableName) throws SQLException {
+    ResolvedTable t = tableLocator.resolve(connection, schema, tableName);
     DatabaseMetaData meta = connection.getMetaData();
+    KeySets keys = keySets(meta, t);
 
-    Set<String> pkCols = new HashSet<>();
-    try (ResultSet rs = meta.getPrimaryKeys(null, null, tableName)) {
-      while (rs.next()) pkCols.add(rs.getString("COLUMN_NAME"));
-    }
-
-    Set<String> fkCols = new HashSet<>();
-    try (ResultSet rs = meta.getImportedKeys(null, null, tableName)) {
-      while (rs.next()) fkCols.add(rs.getString("FKCOLUMN_NAME"));
-    }
-
-    Set<String> indexedCols = new HashSet<>();
-    Set<String> uniqueCols = new HashSet<>();
-    // approximate=true: read existing dictionary stats instead of forcing a fresh
-    // ANALYZE. On Oracle, approximate=false makes the driver run DBMS_STATS, which
-    // throws ORA-20000 ("insufficient privileges") on tables the user can't analyze;
-    // other dialects ignore this flag, so true is safe everywhere and cheaper.
-    try (ResultSet rs = meta.getIndexInfo(null, null, tableName, false, true)) {
+    List<DatabaseTablePropertiesColumnResource> results = new ArrayList<>();
+    try (ResultSet rs = columns(meta, t)) {
       while (rs.next()) {
-        String col = rs.getString("COLUMN_NAME");
-        if (col == null) continue;
-        indexedCols.add(col);
-        if (!rs.getBoolean("NON_UNIQUE")) uniqueCols.add(col);
-      }
-    }
-
-    try (ResultSet rs = meta.getColumns(null, null, tableName, "%")) {
-      while (rs.next()) {
-        // Read columns in the JDBC spec's physical result-set order (COLUMN_NAME,
-        // TYPE_NAME, COLUMN_SIZE, DECIMAL_DIGITS, NULLABLE, REMARKS, COLUMN_DEF,
-        // ORDINAL_POSITION, IS_AUTOINCREMENT). Oracle exposes COLUMN_DEF as a
-        // forward-only LONG stream, so reading out of order (e.g. REMARKS after
-        // COLUMN_DEF) throws ORA-17027 "Stream has already been closed".
+        // Read in the JDBC spec's physical order (COLUMN_NAME, TYPE_NAME, COLUMN_SIZE,
+        // DECIMAL_DIGITS, NULLABLE, REMARKS, COLUMN_DEF, ORDINAL_POSITION, IS_AUTOINCREMENT).
+        // Oracle exposes COLUMN_DEF as a forward-only LONG stream; reading out of order throws
+        // ORA-17027 "Stream has already been closed".
         String columnName = rs.getString("COLUMN_NAME");
         String typeName = rs.getString("TYPE_NAME");
         int columnSize = rs.getInt("COLUMN_SIZE");
@@ -264,91 +164,40 @@ public class DatabaseStructureUtility {
                 columnDefault,
                 isAutoIncrement,
                 remarks,
-                pkCols.contains(columnName),
-                fkCols.contains(columnName),
-                indexedCols.contains(columnName),
-                uniqueCols.contains(columnName)));
+                keys.pk.contains(columnName),
+                keys.fk.contains(columnName),
+                keys.indexed.contains(columnName),
+                keys.unique.contains(columnName)));
       }
     }
-
     return results;
   }
 
   public List<DatabaseTableFieldsHelperListResponse> tableFieldHelperList(
-      Connection connection, String tableName) throws SQLException {
-
-    if (!this.isTableNameExist(connection, tableName)) {
-      throw new ValidationException("Invalid tableName");
-    }
+      Connection connection, String schema, String tableName) throws SQLException {
+    ResolvedTable t = tableLocator.resolve(connection, schema, tableName);
     List<DatabaseTableFieldsHelperListResponse> results = new ArrayList<>();
-    DatabaseMetaData meta = connection.getMetaData();
-
-    Set<String> pkCols = new HashSet<>();
-    try (ResultSet rs = meta.getPrimaryKeys(null, null, tableName)) {
-      while (rs.next()) pkCols.add(rs.getString("COLUMN_NAME"));
-    }
-
-    Set<String> fkCols = new HashSet<>();
-    try (ResultSet rs = meta.getImportedKeys(null, null, tableName)) {
-      while (rs.next()) fkCols.add(rs.getString("FKCOLUMN_NAME"));
-    }
-
-    Set<String> indexedCols = new HashSet<>();
-    Set<String> uniqueCols = new HashSet<>();
-    // approximate=true: read existing dictionary stats instead of forcing a fresh
-    // ANALYZE. On Oracle, approximate=false makes the driver run DBMS_STATS, which
-    // throws ORA-20000 ("insufficient privileges") on tables the user can't analyze;
-    // other dialects ignore this flag, so true is safe everywhere and cheaper.
-    try (ResultSet rs = meta.getIndexInfo(null, null, tableName, false, true)) {
+    try (ResultSet rs = columns(connection.getMetaData(), t)) {
       while (rs.next()) {
-        String col = rs.getString("COLUMN_NAME");
-        if (col == null) continue;
-        indexedCols.add(col);
-        if (!rs.getBoolean("NON_UNIQUE")) uniqueCols.add(col);
-      }
-    }
-
-    try (ResultSet rs = meta.getColumns(null, null, tableName, "%")) {
-      while (rs.next()) {
-        String columnName = rs.getString("COLUMN_NAME");
         results.add(
-            new DatabaseTableFieldsHelperListResponse(columnName, rs.getString("TYPE_NAME")));
+            new DatabaseTableFieldsHelperListResponse(
+                rs.getString("COLUMN_NAME"), rs.getString("TYPE_NAME")));
       }
     }
-
     return results;
   }
 
+  // --- data preview -----------------------------------------------------------
+
   public DatabaseTableDataResponse getDbTabledata(
       Connection connection, DatabaseDbTableDataRequest request) throws SQLException {
-
-    if (!isTableNameExist(connection, request.tableName)) {
-      throw new ValidationException("Invalid tableName");
-    }
-
-    SqlDialect dialect = getSqlDialect(connection);
+    ResolvedTable t = tableLocator.resolve(connection, request.schema, request.tableName);
+    SqlDialect dialect = t.dialect;
+    String table = t.qualified();
 
     List<DatabaseTableColumnMeta> columns = new ArrayList<>();
-    Set<String> columnNames = new HashSet<>();
-    DatabaseMetaData meta = connection.getMetaData();
-
-    // Resolve the owning schema so the FROM clause is fully qualified. Without
-    // this the query runs unqualified and only resolves against the search_path
-    // (public), so any table living in another schema — e.g. audit.* — fails
-    // with "relation ... does not exist", even though isTableNameExist (which
-    // searches all schemas) passed. Mirrors getDbTableDetails / getCreateTableDdl.
-    String schema = null;
-    String catalog = null;
-    try (ResultSet rs = meta.getTables(null, null, request.tableName, new String[] {"TABLE"})) {
-      if (rs.next()) {
-        catalog = rs.getString("TABLE_CAT");
-        schema = rs.getString("TABLE_SCHEM");
-      }
-    }
-    // MySQL qualifies by catalog (database), the others by schema.
-    String container = dialect == SqlDialect.MYSQL ? catalog : schema;
-    String table = qualifiedName(dialect, container, request.tableName);
-    try (ResultSet rs = meta.getColumns(catalog, schema, request.tableName, "%")) {
+    Set<String> columnNames = new LinkedHashSet<>();
+    try (ResultSet rs = columns(connection.getMetaData(), t)) {
       while (rs.next()) {
         String columnName = rs.getString("COLUMN_NAME");
         columns.add(new DatabaseTableColumnMeta(columnName, rs.getString("TYPE_NAME")));
@@ -356,10 +205,9 @@ public class DatabaseStructureUtility {
       }
     }
 
-    // --- WHERE: global search + per-column filters (Phase 1) ----------------
-    // Column names are whitelisted against the table's real columns; every value
-    // is bound as a prepared-statement parameter, so nothing user-supplied is
-    // concatenated into the SQL text.
+    // --- WHERE: global search + per-column filters ------------------------------
+    // Column names are whitelisted against the table's real columns; every value is bound as a
+    // prepared-statement parameter, so nothing user-supplied is concatenated into SQL.
     List<String> clauses = new ArrayList<>();
     List<Object> whereParams = new ArrayList<>();
 
@@ -379,31 +227,24 @@ public class DatabaseStructureUtility {
           (request.filterValues != null && i < request.filterValues.size())
               ? request.filterValues.get(i)
               : "";
-      if (val == null) {
-        val = "";
-      }
-      String qcol = quoteIdent(dialect, col);
-      String textCol = castToText(dialect, qcol);
+      if (val == null) val = "";
+      String qcol = dialect.quoteIdent(col);
+      String textCol = dialect.castToText(qcol);
       switch (op) {
-        case "eq":
+        case "eq" -> {
           clauses.add("LOWER(" + textCol + ") = LOWER(?)");
           whereParams.add(val);
-          break;
-        case "neq":
+        }
+        case "neq" -> {
           clauses.add("LOWER(" + textCol + ") <> LOWER(?)");
           whereParams.add(val);
-          break;
-        case "isNull":
-          clauses.add(qcol + " IS NULL");
-          break;
-        case "notNull":
-          clauses.add(qcol + " IS NOT NULL");
-          break;
-        case "contains":
-        default:
+        }
+        case "isNull" -> clauses.add(qcol + " IS NULL");
+        case "notNull" -> clauses.add(qcol + " IS NOT NULL");
+        default -> {
           clauses.add("LOWER(" + textCol + ") LIKE ?");
           whereParams.add("%" + val.toLowerCase() + "%");
-          break;
+        }
       }
     }
 
@@ -411,7 +252,7 @@ public class DatabaseStructureUtility {
       String needle = "%" + request.search.toLowerCase() + "%";
       List<String> orClauses = new ArrayList<>();
       for (String col : columnNames) {
-        orClauses.add("LOWER(" + castToText(dialect, quoteIdent(dialect, col)) + ") LIKE ?");
+        orClauses.add("LOWER(" + dialect.castToText(dialect.quoteIdent(col)) + ") LIKE ?");
         whereParams.add(needle);
       }
       if (!orClauses.isEmpty()) {
@@ -421,20 +262,23 @@ public class DatabaseStructureUtility {
 
     String whereSql = clauses.isEmpty() ? "" : " WHERE " + String.join(" AND ", clauses);
 
-    long count = 0;
-    try (PreparedStatement ps =
-        connection.prepareStatement("SELECT COUNT(*) FROM " + table + whereSql)) {
-      for (int i = 0; i < whereParams.size(); i++) {
-        ps.setObject(i + 1, whereParams.get(i));
-      }
-      try (ResultSet rs = ps.executeQuery()) {
-        rs.next();
-        count = rs.getLong(1);
+    boolean withCount = request.withCount == null || request.withCount;
+    long count = -1;
+    if (withCount) {
+      try (PreparedStatement ps =
+          connection.prepareStatement("SELECT COUNT(*) FROM " + table + whereSql)) {
+        bind(ps, whereParams, 1);
+        try (ResultSet rs = ps.executeQuery()) {
+          rs.next();
+          count = rs.getLong(1);
+        }
       }
     }
 
     int limit = (request.limit == null || request.limit <= 0) ? 10 : Math.min(request.limit, 1000);
     int offset = (request.offset == null || request.offset < 0) ? 0 : request.offset;
+    // Without a count, fetch one extra row to know whether a next page exists.
+    int fetch = withCount ? limit : limit + 1;
 
     String orderBy = "";
     if (request.sortBy != null && !request.sortBy.isBlank()) {
@@ -442,14 +286,13 @@ public class DatabaseStructureUtility {
         throw new ValidationException("Invalid sort column: " + request.sortBy);
       }
       String dir = "DESC".equalsIgnoreCase(request.sortDir) ? "DESC" : "ASC";
-      orderBy = " ORDER BY " + quoteIdent(dialect, request.sortBy) + " " + dir;
+      orderBy = " ORDER BY " + dialect.quoteIdent(request.sortBy) + " " + dir;
     }
 
-    boolean useOffsetFetch = dialect == SqlDialect.MSSQL || dialect == SqlDialect.ORACLE;
     String sql;
-    if (useOffsetFetch) {
-      // MSSQL requires an ORDER BY clause for OFFSET/FETCH; Oracle's row-limiting clause
-      // works without one, but a stable order avoids depending on physical storage order.
+    if (dialect.usesOffsetFetch()) {
+      // MSSQL requires ORDER BY for OFFSET/FETCH; Oracle doesn't, but a stable order avoids
+      // depending on physical storage order.
       String effectiveOrderBy =
           (dialect == SqlDialect.MSSQL && orderBy.isEmpty()) ? " ORDER BY (SELECT NULL)" : orderBy;
       sql =
@@ -464,15 +307,12 @@ public class DatabaseStructureUtility {
 
     List<List<Object>> rows = new ArrayList<>();
     try (PreparedStatement ps = connection.prepareStatement(sql)) {
-      int idx = 1;
-      for (Object p : whereParams) {
-        ps.setObject(idx++, p);
-      }
-      if (useOffsetFetch) {
+      int idx = bind(ps, whereParams, 1);
+      if (dialect.usesOffsetFetch()) {
         ps.setInt(idx++, offset);
-        ps.setInt(idx, limit);
+        ps.setInt(idx, fetch);
       } else {
-        ps.setInt(idx++, limit);
+        ps.setInt(idx++, fetch);
         ps.setInt(idx, offset);
       }
       try (ResultSet rs = ps.executeQuery()) {
@@ -480,111 +320,85 @@ public class DatabaseStructureUtility {
         int colCount = rowMeta.getColumnCount();
         while (rs.next()) {
           List<Object> row = new ArrayList<>(colCount);
-          for (int i = 1; i <= colCount; i++) {
-            row.add(JdbcValueReader.read(rs, rowMeta, i));
-          }
+          for (int i = 1; i <= colCount; i++) row.add(JdbcValueReader.read(rs, rowMeta, i));
           rows.add(row);
         }
       }
     }
 
-    boolean hasNext = offset + rows.size() < count;
-    boolean hasPrev = offset > 0;
-
-    return new DatabaseTableDataResponse(columns, rows, hasNext, hasPrev, count);
+    boolean hasNext;
+    if (withCount) {
+      hasNext = offset + rows.size() < count;
+    } else {
+      hasNext = rows.size() > limit;
+      if (hasNext) rows.remove(rows.size() - 1);
+    }
+    return new DatabaseTableDataResponse(columns, rows, hasNext, offset > 0, count);
   }
 
+  // --- table detail + DDL -----------------------------------------------------
+
   public DatabaseTableDetailResponse getDbTableDetails(
-      Connection connection, String tableName, DatabaseTableDependentTableResponse dependencies)
+      Connection connection,
+      String schema,
+      String tableName,
+      DatabaseTableDependentTableResponse dependencies)
       throws SQLException {
-
-    if (!isTableNameExist(connection, tableName)) {
-      throw new ValidationException("Invalid tableName");
-    }
-
+    ResolvedTable t = tableLocator.resolve(connection, schema, tableName);
     DatabaseMetaData meta = connection.getMetaData();
 
-    // indexes — group getIndexInfo rows by INDEX_NAME
+    // indexes — group getIndexInfo rows by INDEX_NAME (views have none)
     Map<String, DatabaseTableIndexResponse> indexMap = new LinkedHashMap<>();
-    // approximate=true: read existing dictionary stats instead of forcing a fresh
-    // ANALYZE. On Oracle, approximate=false makes the driver run DBMS_STATS, which
-    // throws ORA-20000 ("insufficient privileges") on tables the user can't analyze;
-    // other dialects ignore this flag, so true is safe everywhere and cheaper.
-    try (ResultSet rs = meta.getIndexInfo(null, null, tableName, false, true)) {
-      while (rs.next()) {
-        String indexName = rs.getString("INDEX_NAME");
-        String col = rs.getString("COLUMN_NAME");
-        if (indexName == null || col == null) {
-          continue;
+    if (!t.isView()) {
+      // approximate=true reads existing stats instead of forcing ANALYZE; on Oracle false runs
+      // DBMS_STATS and throws ORA-20000 on tables the user can't analyze.
+      try (ResultSet rs = meta.getIndexInfo(t.catalog, t.schema, t.name, false, true)) {
+        while (rs.next()) {
+          String indexName = rs.getString("INDEX_NAME");
+          String col = rs.getString("COLUMN_NAME");
+          if (indexName == null || col == null) continue;
+          boolean unique = !rs.getBoolean("NON_UNIQUE");
+          indexMap
+              .computeIfAbsent(
+                  indexName,
+                  n -> new DatabaseTableIndexResponse(n, new ArrayList<>(), unique, null))
+              .columns
+              .add(col);
         }
-        boolean unique = !rs.getBoolean("NON_UNIQUE");
-        DatabaseTableIndexResponse idx =
-            indexMap.computeIfAbsent(
-                indexName, n -> new DatabaseTableIndexResponse(n, new ArrayList<>(), unique, null));
-        idx.columns.add(col);
       }
     }
     List<DatabaseTableIndexResponse> indexes = new ArrayList<>(indexMap.values());
 
-    // table identity + comment
-    SqlDialect dialect = getSqlDialect(connection);
-    String schema = null;
-    String catalog = null;
-    String tableType = null;
-    String comment = null;
-    try (ResultSet rs = meta.getTables(null, null, tableName, new String[] {"TABLE"})) {
-      if (rs.next()) {
-        catalog = rs.getString("TABLE_CAT");
-        schema = rs.getString("TABLE_SCHEM");
-        tableType = rs.getString("TABLE_TYPE");
-        comment = rs.getString("REMARKS");
+    // Exact count for tables (one table, on demand). Views: -1 — counting one can run an
+    // arbitrarily expensive query.
+    long rowCount = -1;
+    if (!t.isView()) {
+      try (Statement st = connection.createStatement();
+          ResultSet rs = st.executeQuery("SELECT COUNT(*) FROM " + t.qualified())) {
+        rs.next();
+        rowCount = rs.getLong(1);
       }
-    }
-    // MySQL's namespace is the catalog (database); the others use the schema.
-    String container = dialect == SqlDialect.MYSQL ? catalog : schema;
-
-    // row count + column count
-    String qualified = qualifiedName(dialect, container, tableName);
-    long rowCount = 0;
-    try (Statement st = connection.createStatement();
-        ResultSet rs = st.executeQuery("SELECT COUNT(*) FROM " + qualified)) {
-      rs.next();
-      rowCount = rs.getLong(1);
     }
 
     int columnCount = 0;
-    try (ResultSet rs = meta.getColumns(catalog, schema, tableName, "%")) {
-      while (rs.next()) {
-        columnCount++;
-      }
+    try (ResultSet rs = columns(meta, t)) {
+      while (rs.next()) columnCount++;
     }
 
     DatabaseTableInfoResponse info =
         new DatabaseTableInfoResponse(
-            tableName, container, tableType, comment, rowCount, columnCount, indexes.size());
+            t.name, t.namespace(), t.type, t.remarks, rowCount, columnCount, indexes.size());
 
-    String createTableDdl = this.getCreateTableDdl(connection, tableName);
-
-    return new DatabaseTableDetailResponse(info, indexes, dependencies, createTableDdl);
+    String ddl = t.isView() ? getCreateViewDdl(connection, t) : getCreateTableDdl(connection, t);
+    return new DatabaseTableDetailResponse(info, indexes, dependencies, ddl);
   }
 
-  public String getCreateTableDdl(Connection connection, String tableName) throws SQLException {
+  public String getCreateTableDdl(Connection connection, ResolvedTable t) throws SQLException {
     DatabaseMetaData meta = connection.getMetaData();
-    SqlDialect dialect = getSqlDialect(connection);
-
-    String schema = null;
-    String catalog = null;
-    try (ResultSet rs = meta.getTables(null, null, tableName, new String[] {"TABLE"})) {
-      if (rs.next()) {
-        catalog = rs.getString("TABLE_CAT");
-        schema = rs.getString("TABLE_SCHEM");
-      }
-    }
-    String container = dialect == SqlDialect.MYSQL ? catalog : schema;
-    String qualified = qualifiedName(dialect, container, tableName);
+    SqlDialect dialect = t.dialect;
 
     List<String> defs = new ArrayList<>();
-    try (ResultSet rs = meta.getColumns(catalog, schema, tableName, "%")) {
+    try (ResultSet rs = columns(meta, t)) {
       while (rs.next()) {
         String name = rs.getString("COLUMN_NAME");
         String type = rs.getString("TYPE_NAME");
@@ -595,22 +409,20 @@ public class DatabaseStructureUtility {
 
         StringBuilder col = new StringBuilder();
         col.append("  ")
-            .append(quoteIdent(dialect, name))
+            .append(dialect.quoteIdent(name))
             .append(" ")
             .append(renderType(type, size, scale));
         if (columnDefault != null && !columnDefault.isBlank()) {
           col.append(" DEFAULT ").append(columnDefault);
         }
-        if (notNull) {
-          col.append(" NOT NULL");
-        }
+        if (notNull) col.append(" NOT NULL");
         defs.add(col.toString());
       }
     }
 
     Map<Short, String> pkBySeq = new TreeMap<>();
     String pkName = null;
-    try (ResultSet rs = meta.getPrimaryKeys(null, null, tableName)) {
+    try (ResultSet rs = meta.getPrimaryKeys(t.catalog, t.schema, t.name)) {
       while (rs.next()) {
         pkBySeq.put(rs.getShort("KEY_SEQ"), rs.getString("COLUMN_NAME"));
         pkName = rs.getString("PK_NAME");
@@ -618,16 +430,90 @@ public class DatabaseStructureUtility {
     }
     if (!pkBySeq.isEmpty()) {
       String cols =
-          pkBySeq.values().stream()
-              .map(c -> quoteIdent(dialect, c))
-              .collect(Collectors.joining(", "));
-      defs.add("  CONSTRAINT " + quoteIdent(dialect, pkName) + " PRIMARY KEY (" + cols + ")");
+          pkBySeq.values().stream().map(dialect::quoteIdent).collect(Collectors.joining(", "));
+      String constraint = pkName == null ? "" : "CONSTRAINT " + dialect.quoteIdent(pkName) + " ";
+      defs.add("  " + constraint + "PRIMARY KEY (" + cols + ")");
     }
 
-    return "CREATE TABLE " + qualified + " (\n" + String.join(",\n", defs) + "\n);";
+    return "CREATE TABLE " + t.qualified() + " (\n" + String.join(",\n", defs) + "\n);";
   }
 
-  private String renderType(String type, int size, int scale) {
+  /** CREATE VIEW from the engine's stored definition; a comment when it can't be read. */
+  public String getCreateViewDdl(Connection connection, ResolvedTable t) {
+    String ns = t.namespace();
+    String sql =
+        switch (t.dialect) {
+          case POSTGRES ->
+              "SELECT pg_get_viewdef(c.oid, true) FROM pg_class c"
+                  + " JOIN pg_namespace n ON n.oid = c.relnamespace"
+                  + " WHERE n.nspname = ? AND c.relname = ?";
+          case MYSQL ->
+              "SELECT VIEW_DEFINITION FROM information_schema.VIEWS"
+                  + " WHERE TABLE_SCHEMA = ? AND TABLE_NAME = ?";
+          case MSSQL ->
+              "SELECT m.definition FROM sys.sql_modules m JOIN sys.views v"
+                  + " ON v.object_id = m.object_id JOIN sys.schemas s ON s.schema_id = v.schema_id"
+                  + " WHERE s.name = ? AND v.name = ?";
+          case ORACLE -> "SELECT TEXT FROM ALL_VIEWS WHERE OWNER = ? AND VIEW_NAME = ?";
+        };
+    try (PreparedStatement ps = connection.prepareStatement(sql)) {
+      ps.setString(1, ns);
+      ps.setString(2, t.name);
+      try (ResultSet rs = ps.executeQuery()) {
+        if (rs.next() && rs.getString(1) != null) {
+          String body = rs.getString(1).trim();
+          if (t.dialect == SqlDialect.MSSQL) return body; // already a full CREATE VIEW
+          if (body.endsWith(";")) body = body.substring(0, body.length() - 1);
+          return "CREATE VIEW " + t.qualified() + " AS\n" + body + ";";
+        }
+      }
+    } catch (SQLException e) {
+      // fall through to the placeholder
+    }
+    return "-- View definition for " + t.qualified() + " is not available to this user.";
+  }
+
+  // --- helpers ----------------------------------------------------------------
+
+  /** getColumns scoped to exactly one resolved table (patterns escaped). */
+  static ResultSet columns(DatabaseMetaData meta, ResolvedTable t) throws SQLException {
+    return meta.getColumns(
+        t.catalog, TableLocator.escape(meta, t.schema), TableLocator.escape(meta, t.name), "%");
+  }
+
+  private record KeySets(Set<String> pk, Set<String> fk, Set<String> indexed, Set<String> unique) {}
+
+  private static KeySets keySets(DatabaseMetaData meta, ResolvedTable t) throws SQLException {
+    Set<String> pk = new HashSet<>();
+    Set<String> fk = new HashSet<>();
+    Set<String> indexed = new HashSet<>();
+    Set<String> unique = new HashSet<>();
+    if (t.isView()) return new KeySets(pk, fk, indexed, unique);
+    try (ResultSet rs = meta.getPrimaryKeys(t.catalog, t.schema, t.name)) {
+      while (rs.next()) pk.add(rs.getString("COLUMN_NAME"));
+    }
+    try (ResultSet rs = meta.getImportedKeys(t.catalog, t.schema, t.name)) {
+      while (rs.next()) fk.add(rs.getString("FKCOLUMN_NAME"));
+    }
+    try (ResultSet rs = meta.getIndexInfo(t.catalog, t.schema, t.name, false, true)) {
+      while (rs.next()) {
+        String col = rs.getString("COLUMN_NAME");
+        if (col == null) continue;
+        indexed.add(col);
+        if (!rs.getBoolean("NON_UNIQUE")) unique.add(col);
+      }
+    }
+    return new KeySets(pk, fk, indexed, unique);
+  }
+
+  private static int bind(PreparedStatement ps, List<Object> params, int start)
+      throws SQLException {
+    int idx = start;
+    for (Object p : params) ps.setObject(idx++, p);
+    return idx;
+  }
+
+  private static String renderType(String type, int size, int scale) {
     String t = type.toLowerCase();
     if (t.contains("char") && size > 0 && size < Integer.MAX_VALUE) {
       return type + "(" + size + ")";

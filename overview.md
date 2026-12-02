@@ -28,6 +28,11 @@ API secured with JWT.
   arbitrary SELECT/DML statements against the connected database and returns
   typed row/update results.
 - **Table data browsing** — paginated data preview for any table.
+- **SSH tunnels** (branch `fix/opt/v-2`) — per-profile local port-forwards through a
+  bastion via JSch, key (`.pem`/OpenSSH) or password auth, trust-on-first-use host keys.
+- **Loopback hardening** (branch `fix/opt/v-2`) — a per-launch API key
+  (`ApiSecretFilter`) so only the desktop shell can call the local API; read-only
+  profiles enforced server-side (`SqlWriteDetector`); small per-profile connection pool.
 
 ## Tech stack
 
@@ -59,7 +64,7 @@ model/       → JPA entities (DatabaseEntity, DbUserEntity)
 dto/         → request/response records, split into request/ and response/
 
 com.shared/
-  security/    → AuthenticationFilter, CurrentUser (request-scoped context)
+  security/    → AuthenticationFilter, CurrentUser (request-scoped context), ApiSecretFilter
   exceptions/  → GlobalExceptionMapper + typed exceptions (409/404/401/validation)
   dto/         → common envelopes (ApiResponse, PaginatedListResponse)
   utils/       → JwtUtils

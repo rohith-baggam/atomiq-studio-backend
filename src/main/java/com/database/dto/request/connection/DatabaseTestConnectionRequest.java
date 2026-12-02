@@ -31,6 +31,9 @@ public class DatabaseTestConnectionRequest {
   @Size(max = 128)
   public String password;
 
+  /** Optional SSH tunnel (null or enabled=false = direct connection). */
+  public DatabaseSshConfig ssh;
+
   public DatabaseTestConnectionRequest(
       String dbName,
       DataBaseType dbType,

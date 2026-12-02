@@ -32,6 +32,8 @@ public class DatabaseTestConnectionService {
     if (!isConnected) {
       throw new ValidationException("Database connection failed");
     }
-    return new DatabaseTestConnectionResponse(isConnected);
+    DatabaseTestConnectionResponse response = new DatabaseTestConnectionResponse(isConnected);
+    response.sshHostKey = request.ssh != null ? request.ssh.hostKey : null;
+    return response;
   }
 }

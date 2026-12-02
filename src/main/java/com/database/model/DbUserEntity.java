@@ -49,4 +49,32 @@ public class DbUserEntity extends BaseEntity {
   @Column(name = "lastConnectionStatus")
   @Enumerated(EnumType.STRING)
   public DatabaseConnectionStatus lastConnectionStatus;
+
+  // --- SSH tunnel (V3) ---------------------------------------------------------
+  @Column(name = "sshEnabled", nullable = false)
+  public Boolean sshEnabled = false;
+
+  @Column(name = "sshHost")
+  public String sshHost;
+
+  @Column(name = "sshPort")
+  public Integer sshPort;
+
+  @Column(name = "sshUser")
+  public String sshUser;
+
+  @Column(name = "sshAuthType")
+  public String sshAuthType;
+
+  @Column(name = "sshKeyPath")
+  public String sshKeyPath;
+
+  @Column(name = "sshKeyPassphrase")
+  public String sshKeyPassphrase;
+
+  @Column(name = "sshPassword")
+  public String sshPassword;
+
+  @Column(name = "sshHostKey")
+  public String sshHostKey;
 }

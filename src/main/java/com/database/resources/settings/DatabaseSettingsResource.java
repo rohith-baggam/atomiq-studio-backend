@@ -3,7 +3,6 @@ package com.database.resources.settings;
 import com.database.dto.request.settings.DatabaseUpdatePasswordRequest;
 import com.database.services.settings.DatabaseSettingsService;
 import com.shared.dto.ApiResponse;
-import io.quarkus.security.Authenticated;
 import jakarta.inject.Inject;
 import jakarta.validation.Valid;
 import jakarta.ws.rs.Consumes;
@@ -22,7 +21,8 @@ public class DatabaseSettingsResource {
 
   @PATCH
   @Path("update-password-api")
-  @Authenticated
+  // No DB session required (changed from Home, usually because the old password
+  // stopped working). Gated by the per-launch app key (ApiSecretFilter).
   public Response updatePasswordApi(@Valid DatabaseUpdatePasswordRequest request) {
     databaseSettingsService.updatePassword(request);
     return ApiResponse.success(null, "Password updated successfully");

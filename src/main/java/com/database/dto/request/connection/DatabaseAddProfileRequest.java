@@ -40,6 +40,9 @@ public class DatabaseAddProfileRequest {
   @Size(max = 128)
   public String password;
 
+  /** Optional SSH tunnel (null or enabled=false = direct connection). */
+  public DatabaseSshConfig ssh;
+
   @NotNull(message = "environment is required field")
   public DatabaseEnvironment environment;
 

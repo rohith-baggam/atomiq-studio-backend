@@ -8,34 +8,34 @@ import com.database.utils.database.DatabaseConnectionUtility;
 import com.database.utils.structure.DatabaseTableDependencyUtility;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
-import java.sql.Connection;
 import java.sql.SQLException;
 
 @ApplicationScoped
 public class DatabaseTableDependencyService {
 
-  @Inject DatabaseTableDependencyUtility databaseTableDependencyUtility;
-
   @Inject DatabaseConnectionUtility databaseConnectionUtility;
+  @Inject DatabaseTableDependencyUtility databaseTableDependencyUtility;
 
   public DatabaseTableDependentTableResponse getDependencyTables(
       DatabaseDbTableNameGenericRequest request, DbUserEntity dbUserEntity) throws SQLException {
-    try (Connection connection = databaseConnectionUtility.getDatabaseConnection(dbUserEntity)) {
-      return databaseTableDependencyUtility.getDependencyTablesOnTable(
-          connection, request.tableName);
-    }
+    return databaseConnectionUtility.withConnection(
+        dbUserEntity,
+        c ->
+            databaseTableDependencyUtility.getDependencyTablesOnTable(
+                c, request.schema, request.tableName));
   }
 
   public DatabaseErDiagramResponse getDbErDiagram(DbUserEntity dbUserEntity) throws SQLException {
-    try (Connection connection = databaseConnectionUtility.getDatabaseConnection(dbUserEntity)) {
-      return databaseTableDependencyUtility.getDbErDiagram(connection);
-    }
+    return databaseConnectionUtility.withConnection(
+        dbUserEntity, databaseTableDependencyUtility::getDbErDiagram);
   }
 
   public DatabaseErDiagramResponse getTableErDiagram(
       DatabaseDbTableNameGenericRequest request, DbUserEntity dbUserEntity) throws SQLException {
-    try (Connection connection = databaseConnectionUtility.getDatabaseConnection(dbUserEntity)) {
-      return databaseTableDependencyUtility.getErDiagramOnTable(connection, request.tableName);
-    }
+    return databaseConnectionUtility.withConnection(
+        dbUserEntity,
+        c ->
+            databaseTableDependencyUtility.getErDiagramOnTable(
+                c, request.schema, request.tableName));
   }
 }

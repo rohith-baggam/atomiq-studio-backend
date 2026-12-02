@@ -68,7 +68,7 @@ chmod +x AtomIQ_amd64.AppImage
 
 ## What you can do with it
 
-**Connect to anything.** Save named connection profiles for PostgreSQL, MySQL, SQL Server, and Oracle. Tag each one by environment (Local / Dev / Stage / Prod), pin your favorites, and reconnect in one click. Press `⌘K` / `Ctrl+K` to jump straight to a connection.
+**Connect to anything.** Save named connection profiles for PostgreSQL, MySQL, SQL Server, and Oracle. Tag each one by environment (Local / Dev / Stage / Prod), pin your favorites, and reconnect in one click. Databases behind a bastion are reachable through a built-in **SSH tunnel** (key file such as an AWS `.pem`, or password), with the server's host key pinned on first connect. Press `⌘K` / `Ctrl+K` to jump straight to a connection.
 
 **Write and run SQL.** A full editor with syntax highlighting, autocomplete, and formatting. Open several queries in tabs, run the whole script, just the statement under your cursor, or just what you've selected. Query history is kept locally.
 
@@ -76,7 +76,7 @@ chmod +x AtomIQ_amd64.AppImage
 
 **See how tables relate.** An interactive ER diagram you can drag to rearrange, scoped to the whole database or one table's neighborhood. Plus a dependency view showing what a table references and what references it.
 
-**Browse data directly.** A fast paginated grid for reading table contents, with configurable page size, NULL display, date format, and timezone.
+**Browse data directly.** A fast paginated grid for reading table contents, with search, per-column filters, sorting, configurable page size, NULL display, date format, and timezone. Hide the columns you don't need (**Manage columns**, remembered per table), click a foreign-key value to jump to the referenced row, and export what you see — or every matching row — to **Excel, CSV, or JSON**.
 
 **Inspect structure.** Per-table columns with types and key markers, indexes, generated DDL, and a live data sample.
 
@@ -94,10 +94,12 @@ chmod +x AtomIQ_amd64.AppImage
 
 Safety is a deliberate design pillar, not a checkbox:
 
-- **Read-only profiles** — mark a connection read-only and write statements are blocked before they're ever sent.
+- **Read-only profiles** — mark a connection read-only and write statements are blocked in the editor and refused again by AtomIQ's local engine before they reach the database.
 - **PROD guard** — connections tagged `PROD` get a hard block on destructive statements, with no per-query bypass.
 - **Confirm before writing** — `UPDATE`, `DELETE`, and `DROP`-class statements prompt first.
-- **Sensitive columns masked** — columns named like `password`, `secret`, `token`, or `api_key` render as `••••••••` and can't be copied.
+- **Sensitive columns masked** — columns named like `password`, `secret`, `token`, or `api_key` render as `••••••••` and can't be copied or exported in clear.
+- **Always on** — the PROD guard, write confirmation, and masking can't be switched off in Settings.
+- **Locked to the app** — the local engine only answers the AtomIQ window that started it (a fresh key every launch), not other programs on your machine.
 - **Typed confirmation for destructive actions** — dropping a database means typing its name, not clicking through a dialog.
 
 ---
@@ -113,7 +115,7 @@ Developers and data engineers who already know what a foreign key is. AtomIQ is 
 - **This is a 1.0 release from a small team.** It's new software; expect rough edges and please [report them](https://github.com/rohith-baggam/atomiq-studio-backend/issues).
 - **Your session persists locally** — closing and reopening the app restores your open tabs, notebook cells, and selected table.
 - **Connection credentials are stored locally** in app storage. Hardening this to use the OS secure store is on the roadmap; treat it as you would any local developer tool's saved credentials.
-- The app updates itself — new releases are delivered through the built-in updater.
+- The app updates itself — new releases are delivered through the built-in updater (macOS, Windows, Linux AppImage). The Linux `.deb` / `.rpm` are updated by installing the newer package.
 
 ---
 

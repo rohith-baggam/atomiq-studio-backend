@@ -9,6 +9,9 @@ import java.sql.SQLException;
 @Provider
 public class GlobalExceptionMapper implements ExceptionMapper<Exception> {
 
+  private static final org.jboss.logging.Logger LOG =
+      org.jboss.logging.Logger.getLogger(GlobalExceptionMapper.class);
+
   @Override
   public Response toResponse(Exception exception) {
 
@@ -30,6 +33,11 @@ public class GlobalExceptionMapper implements ExceptionMapper<Exception> {
       return ApiResponse.error(null, exception.getMessage(), Response.Status.BAD_REQUEST);
     }
 
-    return ApiResponse.error(null, "An unexpected error occurred", Response.Status.BAD_REQUEST);
+    LOG.error("Unhandled exception", exception);
+    String detail = exception.getMessage();
+    return ApiResponse.error(
+        null,
+        detail == null || detail.isBlank() ? "An unexpected error occurred" : detail,
+        Response.Status.BAD_REQUEST);
   }
 }

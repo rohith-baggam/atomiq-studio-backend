@@ -45,7 +45,9 @@ public class DatabaseUserProfileResource {
 
   @PATCH
   @Path("update-profile-api")
-  @Authenticated
+  // No DB session required: profiles are edited from the Home screen (not
+  // connected), often because their connection settings are wrong. Callers are
+  // still gated by the per-launch app key (ApiSecretFilter) in the desktop app.
   public Response updateProfileApi(@Valid DatabaseUpdateProfileRequest request) {
     return ApiResponse.success(
         databaseUserProfileService.updateProfile(request), "Updated successfully");

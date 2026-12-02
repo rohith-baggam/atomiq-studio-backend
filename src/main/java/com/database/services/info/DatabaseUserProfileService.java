@@ -20,6 +20,8 @@ public class DatabaseUserProfileService {
 
   @Inject CurrentUser currentUser;
 
+  @Inject com.database.utils.database.DatabaseConnectionUtility databaseConnectionUtility;
+
   public List<DatabaseUserProfileResponse> getDbUserEntityList() {
     return dbUserEntityRepository.listAll(Sort.descending("lastConnectedTime")).stream()
         .map(this::toResponse)
@@ -32,7 +34,9 @@ public class DatabaseUserProfileService {
         dbUserEntityRepository
             .findByDbUserId(request.userId)
             .orElseThrow(() -> new ValidationException("Invalid Profile"));
+    databaseConnectionUtility.closeTunnels(dbUserEntity);
     dbUserEntity.delete();
+    databaseConnectionUtility.evictPooled(dbUserEntity.id);
     return true;
   }
 
@@ -57,24 +61,37 @@ public class DatabaseUserProfileService {
     if (request.profileName != null && !request.profileName.isBlank()) {
       dbUserEntity.profileName = request.profileName;
     }
+    if (request.ssh != null || Boolean.TRUE.equals(request.resetSshHostKey)) {
+      databaseConnectionUtility.closeTunnels(dbUserEntity); // old route is no longer valid
+      databaseConnectionUtility.evictPooled(dbUserEntity.id);
+    }
+    if (request.ssh != null) {
+      com.database.services.connection.ProfileSshMapper.apply(dbUserEntity, request.ssh, false);
+    }
+    if (Boolean.TRUE.equals(request.resetSshHostKey)) {
+      dbUserEntity.sshHostKey = null;
+    }
     // Managed entity — flushed on transaction commit.
     return toResponse(dbUserEntity);
   }
 
   private DatabaseUserProfileResponse toResponse(DbUserEntity u) {
-    return new DatabaseUserProfileResponse(
-        u.databaseEntity.id,
-        u.databaseEntity.dbName,
-        u.databaseEntity.dbType,
-        u.id,
-        u.profileName,
-        u.username,
-        u.host,
-        u.port,
-        u.password,
-        u.environment,
-        u.lastConnectedTime,
-        u.lastConnectionStatus,
-        u.readOnly);
+    DatabaseUserProfileResponse r =
+        new DatabaseUserProfileResponse(
+            u.databaseEntity.id,
+            u.databaseEntity.dbName,
+            u.databaseEntity.dbType,
+            u.id,
+            u.profileName,
+            u.username,
+            u.host,
+            u.port,
+            u.password,
+            u.environment,
+            u.lastConnectedTime,
+            u.lastConnectionStatus,
+            u.readOnly);
+    r.ssh = com.database.services.connection.ProfileSshMapper.summary(u);
+    return r;
   }
 }

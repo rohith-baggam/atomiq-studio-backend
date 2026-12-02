@@ -21,6 +21,9 @@ public class DatabaseUserProfileResponse {
   public LocalDateTime lastConnectedTime;
   public DatabaseConnectionStatus lastConnectionStatus;
 
+  /** SSH tunnel settings without secrets (null = direct connection). */
+  public com.database.dto.request.connection.DatabaseSshConfig ssh;
+
   public DatabaseUserProfileResponse(
       UUID dbId,
       String dbName,

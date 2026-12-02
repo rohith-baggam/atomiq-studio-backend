@@ -1,5 +1,6 @@
 package com.database.utils.database;
 
+import com.database.dto.request.connection.DatabaseSshConfig;
 import com.database.dto.request.connection.DatabaseTestConnectionRequest;
 import com.database.dto.response.connection.DatabaseLoginResponse;
 import com.database.model.DbUserEntity;
@@ -29,7 +30,24 @@ public class DatabaseProfileLoginBaseUtility {
             dbUserEntity.host,
             dbUserEntity.port,
             dbUserEntity.password);
+    databaseTestConnectionRequest.ssh = sshConfigOf(dbUserEntity);
     return databaseTestConnectionRequest;
+  }
+
+  /** The profile's SSH tunnel settings incl. secrets (backend-internal use only). */
+  public static DatabaseSshConfig sshConfigOf(DbUserEntity u) {
+    if (!Boolean.TRUE.equals(u.sshEnabled)) return null;
+    DatabaseSshConfig ssh = new DatabaseSshConfig();
+    ssh.enabled = true;
+    ssh.host = u.sshHost;
+    ssh.port = u.sshPort;
+    ssh.user = u.sshUser;
+    ssh.authType = u.sshAuthType;
+    ssh.keyPath = u.sshKeyPath;
+    ssh.passphrase = u.sshKeyPassphrase;
+    ssh.password = u.sshPassword;
+    ssh.hostKey = u.sshHostKey;
+    return ssh;
   }
 
   public DatabaseProfileLoginBase getDatabaseUtilityWithRequest(

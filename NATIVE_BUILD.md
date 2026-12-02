@@ -147,6 +147,51 @@ bypasses that, it fails only in the packaged app.
 
 ---
 
+### ⚠️ Issue 5: Native build fails — `Inet4Address` "found in the image heap" (JSch)
+
+**Symptom:** `native-image` aborts with *"An object of type 'java.net.Inet4Address'
+was found in the image heap … reading static field
+com.jcraft.jsch.PortWatcher.anyLocalAddress"*. Appeared when the SSH tunnel
+(JSch) was added; `quarkus dev` is unaffected.
+
+**Fix (in place):** `src/main/resources/META-INF/native-image/com.github.mwiede/jsch/native-image.properties`
+```
+Args = --initialize-at-run-time=com.jcraft.jsch.PortWatcher
+```
+Same pattern for any other library that keeps an `InetAddress` (or socket, thread,
+random seed) in a static field: initialise that class at run time — don't use
+`--initialize-at-build-time=java.net.Inet4Address`.
+
+---
+
+### ⚠️ Issue 6: Packaged backend exits at start — "runtime config property value differs … static initialization"
+
+**Symptom:** the native runner starts, Flyway migrates, then
+*"the runtime value of 'atomiq.api.secret' is [...] but the value [null] was injected
+into com.shared.security.ApiSecretFilter#secret"* and exit 1. The app opens with
+**no backend**. Only happens when the env var is set — i.e. only in the packaged
+app (the Tauri shell passes `ATOMIQ_API_SECRET`), never in `quarkus dev` or a bare
+smoke test.
+
+**Cause:** JAX-RS `@Provider`s are created during native static init, so an injected
+`@ConfigProperty` is frozen at build time.
+
+**Fix (in place):** `ApiSecretFilter` reads the value lazily with
+`ConfigProvider.getConfig().getOptionalValue(...)` on first request. **Don't** add
+`@StaticInitSafe` (what the error suggests) — the field would stay `null` and the
+security check would silently switch off. Rule: in providers/filters, read any
+value that is only known at launch from `ConfigProvider` at run time.
+
+**Smoke test that catches it** (set the env var like the shell does):
+```bash
+ATOMIQ_API_SECRET=k ATOMIQ_DB_PATH=/tmp/t.db QUARKUS_HTTP_PORT=18777 ./target/*-runner &
+curl -s localhost:18777/api/health                                          # {"message":"OK"}
+curl -s -o /dev/null -w '%{http_code}\n' localhost:18777/api/profile/db-profile-list-api/                    # 403
+curl -s -o /dev/null -w '%{http_code}\n' -H 'X-AtomIQ-Key: k' localhost:18777/api/profile/db-profile-list-api/  # 200
+```
+
+---
+
 ## 3. Where the binary goes (desktop packaging)
 
 The binary is bundled as a Tauri **sidecar** in the frontend repo:
@@ -174,7 +219,10 @@ See `frontend/docs/PACKAGING.md` for the full desktop pipeline.
       (`migrate-at-start=true` — a bad migration crashes the packaged app on boot)
 - [ ] Version bumped in `pom.xml` **and** frontend `tauri.conf.json`?
 - [ ] Smoke-test the actual binary, not just `quarkus dev`:
-      `./target/atomic-*-runner` then hit a few JSON endpoints.
+      `./target/atomiq-studio-*-runner` **with `ATOMIQ_API_SECRET` set** (Issue 6),
+      then hit a few JSON endpoints with and without `X-AtomIQ-Key`.
+- [ ] New library with static network/thread state? Run-time init it (Issue 5).
+- [ ] Never `@ConfigProperty`-inject launch-time values into `@Provider`s (Issue 6).
 
 ## 5. If the native build itself fails
 

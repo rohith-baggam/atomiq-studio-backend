@@ -14,6 +14,12 @@ public class DatabaseMySqlTransfer extends DatabaseTransferConnectorBase {
     return "`" + identifier.replace("`", "``") + "`";
   }
 
+  /** MySQL databases are JDBC catalogs; qualify tables by catalog, not schema. */
+  @Override
+  protected boolean isCatalogNamespaced() {
+    return true;
+  }
+
   @Override
   public String dialectName() {
     return "MySQL";
